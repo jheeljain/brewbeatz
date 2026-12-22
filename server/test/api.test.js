@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { BREWS, clampRecipe, clampTargets } from '@brewbeatz/shared';
+import { BREWS, brewById, clampRecipe, clampTargets } from '@brewbeatz/shared';
 import { createPalate } from '@brewbeatz/palate';
 import { createMongoStorage } from '../src/storage/mongo.js';
 import { fakeDb } from './fake-mongo.js';
@@ -45,6 +45,22 @@ test('an order comes back complete', async (t) => {
   assert.deepEqual(order.recipe, clampRecipe(order.recipe));
   assert.ok(order.reason.includes(BREWS.find((b) => b.id === order.brewId).name));
   assert.ok(SONGS.some((s) => s.id === order.song.id));
+});
+
+test('the Mixer fits the same order to each song', async (t) => {
+  const song = (id, profile) => ({ ...SONGS[4], id, moods: ['focused'], profile });
+  const fast = song('fast-loud', { version: 1, tempo: 128.4, loudness: -13.3, brightness: 1600, vocals: 0.9, drums: 3.55 });
+  const slow = song('slow-quiet', { version: 1, tempo: 71.9, loudness: -15.9, brightness: 2080, vocals: 0.94, drums: 1.93 });
+  const { call, user } = await start(t, { songs: { list: async () => [fast, slow] } });
+  const seen = {};
+  for (let i = 0; i < 2; i += 1) {
+    const { order } = (await call('POST', '/api/orders', { user, body: { text: 'bahut thak gaya, need to finish an assignment', hour: 23, weather: 'clear' } })).json;
+    seen[order.song.id] = order;
+  }
+  const brewSpeed = (o) => brewById(o.brewId).recipe.speed;
+  assert.ok(seen['fast-loud'].recipe.speed < brewSpeed(seen['fast-loud']), 'the fast song is slowed');
+  assert.equal(seen['slow-quiet'].recipe.speed, brewSpeed(seen['slow-quiet']), 'the slow song keeps its speed');
+  for (const o of Object.values(seen)) assert.equal(o.recipe.stems.vocals, 0);
 });
 
 test('bad requests are refused', async (t) => {

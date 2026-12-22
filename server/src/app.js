@@ -5,6 +5,7 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { clampRecipe } from '@brewbeatz/shared';
+import { mix } from '@brewbeatz/palate';
 import { servedReason } from './barista/reason.js';
 import { shortlist } from './barista/shortlist.js';
 import { ApiError, safeError } from './errors.js';
@@ -65,7 +66,9 @@ export function createApp({
       });
       const song = choices.find((s) => s.id === pick.songId);
       if (!song) throw new Error('The palate chose a song that was not offered');
-      const recipe = clampRecipe(pick.recipe);
+      // The Mixer fits the brew to this song; without a profile the brew's recipe plays as it is.
+      const mixed = mix({ targets: understood.targets, profile: song.profile, brewId: pick.brewId, recipe: pick.recipe });
+      const recipe = clampRecipe(mixed.recipe);
       const explored = pick.explored === true;
       const id = randomUUID();
       await storage.addOrder(userId, {

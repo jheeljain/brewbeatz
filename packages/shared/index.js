@@ -32,6 +32,17 @@ export const BREWS = [
 ];
 export const brewById = (id) => BREWS.find((b) => b.id === id);
 
+/** What each brew is known for, as [word, test on a Recipe]. A changed recipe should keep its brew's traits. */
+export const BREW_TRAITS = {
+  espresso: [['fast', (r) => r.speed > 1], ['bright', (r) => r.tone >= 0.8], ['punchy', (r) => r.stems.drums > 1]],
+  'cold-brew': [['slow', (r) => r.speed < 0.95], ['deep', (r) => r.tone <= 0.6], ['spacious', (r) => r.reverb >= 0.4]],
+  'pour-over': [['building up one part at a time', (r) => r.build]],
+  latte: [['warm', (r) => r.warmth >= 0.35], ['soft', (r) => r.stems.drums < 1], ['lo-fi', (r) => r.tone <= 0.7]],
+  decaf: [['with no vocals in the way', (r) => r.stems.vocals === 0]],
+};
+/** The words of the brew's traits that this recipe has. */
+export const traitsOf = (brewId, recipe) => (BREW_TRAITS[brewId] ?? []).filter(([, holds]) => holds(recipe)).map(([word]) => word);
+
 const clamp = (v, [lo, hi, dflt]) => {
   const n = typeof v === 'number' && Number.isFinite(v) ? v : dflt;
   return Math.min(hi, Math.max(lo, n));

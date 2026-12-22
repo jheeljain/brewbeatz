@@ -34,6 +34,10 @@ createPalate({ state?, rng?=Math.random }) -> {
   learnRecipe({ context, brewId, recipe })  // the user saved this tweak
   toJSON() -> state                    // JSON-safe, versioned; bad or old state = start fresh
 }
+`import { mix } from '@brewbeatz/palate'` (pure):
+mix({ targets, profile, brewId, recipe }) -> { recipe, changes: { setting, from, to, because }[] }
+  Fits the chosen brew's recipe to the song: only speed, tone, drums and vocals move, within MIX_BOUNDS, and the brew
+  keeps its traits (BREW_TRAITS in shared). No usable targets or profile = recipe unchanged. The server plays its result.
 context = { mood, hour: 0-23, weather }.  decision = JSON-safe object, stored by the server and given back.
 songs = Song[] the Barista shortlisted (never empty). A new user must get the Barista's brew almost always.
 
