@@ -5,93 +5,139 @@
 ## Method
 
 - **Model.** One Bayesian linear regression per listener, with Gaussian priors. Listener-wide effects: generosity, and how far to trust the Barista. Per-brew effects: overall, by mood, by hour (sine and cosine), and wet or dry weather. A song effect separates "disliked the song" from "disliked the brew". The Barista's suggestion is a head start in the prior mean.
+- **Mixer (version 2).** The Mixer fits the chosen brew to the song (slower, faster, softer or louder drums, darker, brighter, vocals off or up). The model has one more weight per kind of change, on how much of that change an order got. Each starts at 0 with sd `mix`, and a change is made while its drawn weight stays above `-mixTrust`, so a new listener hears every change and only ratings can turn one off. What is learnt on one song applies to any song that would get the same kind of change.
 - **Why this one.** Ratings are few, so effects are shared and shrunk hard toward the Barista. An independent model per brew would learn about the Barista separately in each brew.
-- **Choice of brew.** Thompson sampling with a scaled-down posterior spread. `explore` below 1 means less exploring than textbook Thompson sampling.
-- **Settings.** `{"bonus":0.5,"explore":0.25,"listener":0.2,"trust":0.3,"brew":0.1,"brewMood":0.15,"brewHour":0.05,"brewWet":0.05,"song":0.1,"noise":0.25}`
+- **Choice of brew and of changes.** Thompson sampling with a scaled-down posterior spread. `explore` below 1 means less exploring than textbook Thompson sampling.
+- **Settings.** `{"bonus":0.5,"explore":0.25,"listener":0.2,"trust":0.3,"brew":0.1,"brewMood":0.15,"brewHour":0.05,"brewWet":0.05,"song":0.1,"noise":0.25,"mixTrust":0.1,"mix":0.1}`
 
-## Simulation
+## Simulation (version 2, fixed before the Mixer settings were tuned)
 
-- **Hidden taste.** For each mood the listener has an ideal sound: a point in recipe space (speed, reverb, tone, warmth, drums, vocals, build) near one brew, plus random jitter. A brew's value falls with squared distance from it, on a bell curve. The model never sees this geometry.
-- **Groups.** *Already right*: the ideal is always the Barista's brew. *About half*: each mood has a 50% chance of that. *Wrong*: never the Barista's usual brew for that mood. In the last two groups, half of listeners also drift toward a softer brew at night.
+- **Songs.** 12 invented songs with profiles like the real ones: tempo 60 to 150 BPM, loudness, brightness, drum hits per second, and how much singing (about a third have little or none).
+- **What is heard.** A listener judges what they hear on that song, not the brew's settings: the song's tempo times the speed, its loudness and drums times the drum level, its brightness and the tone, its singing times the vocal level, plus reverb, warmth and build. The simulator shares no code with the model or the Mixer.
+- **Hidden taste.** For each mood the listener has a favourite brew (the Barista's, or another), heard on the song being played, plus jitter. A recipe's value falls with squared distance from that sound, on a bell curve.
+- **Barista groups.** *Already right*: the favourite is always the Barista's brew. *About half*: each mood has a 50% chance of that. *Wrong*: never the Barista's usual brew for that mood. In the last two groups, half of listeners also drift toward a softer brew at night.
+- **Mixer tastes.** *Wants what the message asks for*: in the four song dimensions their favourite sound moves 70% of the way from the brew's own sound toward what the message asked for (tempo and drums from energy, brightness from positivity and energy, singing from the vocals score), on every song. *All but one*: the same, except one dimension where they want the brew as it is. *Judges only the brew*: version 1 taste, so every change made for the song is a small loss.
+- **Messages.** The stand-in Barista gives targets from the mood, moved by noise (sd 0.1) on each order.
 - **Ratings.** Value, plus a personal song taste (sd 0.08), plus noise (sd 0.15), rounded to 1 to 5 stars and scaled to 0 to 1.
 - **Orders.** 60 each. Moods are unevenly common, hours cluster around habits, and weather persists. Every policy meets the same listeners, orders and noise, and avoids the last 3 songs where it can.
-- **Tuning.** The simulator was fixed first. Random settings were then compared on 300 tuning listeners, keeping only settings that (a) gave new users the Barista's brew at least 93% of the time in every cell of a reduced grid and (b) still served it at least 75% of the time after a single 2-star rating. The setting used is a hand-picked variant of one of the two best (a tie), checked on the tuning listeners only.
-- **Held-out seeds.** The tables use seeds never used for tuning. An earlier version was evaluated on a different held-out set. It scored higher (0.722 against 0.590 for the Barista, over all groups and 60 orders), but it dropped the Barista's brew after one 2-star rating, so rule (b) was added, the model was retuned, and a fresh set was used here.
+- **Tuning.** The brew settings are unchanged from version 1. Only `mixTrust` and `mix` were tuned, by a grid on 300 tuning listeners, keeping settings where a new listener gets at least 97% of the proposed changes, and after one 2-star rating of a changed order still at least 75% of them and the Barista's brew at least 75% of the time. The best setting (`mixTrust` 0.1, `mix` 0.1) tied with two others; larger `mix`, which learns faster, scored lower.
+- **Held-out seeds.** The tables use a fresh set of seeds never used for tuning (the version 1 held-out sets are not reused).
 - **Intervals.** 95%, across listeners.
 
 ## Results
 
 Reward is 0 (1 star) to 1 (5 stars).
 
-### Barista already right, 200 listeners
+### All listeners (equal mix of groups and Mixer tastes; the mix is arbitrary), 600 listeners
 
 | Policy | First 10 orders | Last 20 orders | All 60 |
 |---|---|---|---|
-| Random brew | 0.449 ± 0.014 | 0.448 ± 0.011 | 0.450 ± 0.009 |
-| Always the Barista's brew | 0.798 ± 0.011 | 0.796 ± 0.009 | 0.799 ± 0.008 |
-| Palate | 0.799 ± 0.011 | 0.812 ± 0.009 | 0.810 ± 0.008 |
-| Palate, brew choice only | 0.797 ± 0.011 | 0.796 ± 0.009 | 0.799 ± 0.008 |
-| Palate, 40% of orders rated | 0.798 ± 0.011 | 0.803 ± 0.009 | 0.804 ± 0.008 |
-| Best possible brew (knows the taste) | 0.798 ± 0.011 | 0.796 ± 0.009 | 0.799 ± 0.008 |
+| Random brew | 0.448 ± 0.008 | 0.448 ± 0.007 | 0.448 ± 0.006 |
+| Always the Barista's brew, same recipe on every song | 0.545 ± 0.012 | 0.546 ± 0.012 | 0.546 ± 0.011 |
+| Version 1 Palate (learns the brew, no Mixer) | 0.551 ± 0.012 | 0.612 ± 0.011 | 0.589 ± 0.010 |
+| Barista's brew + Mixer, no learning | 0.560 ± 0.012 | 0.560 ± 0.011 | 0.560 ± 0.011 |
+| Palate + Mixer (this build) | 0.565 ± 0.012 | 0.620 ± 0.010 | 0.599 ± 0.010 |
+| Palate + Mixer, 40% of orders rated | 0.562 ± 0.012 | 0.591 ± 0.011 | 0.579 ± 0.010 |
+| Best possible (knows the taste) | 0.678 ± 0.010 | 0.679 ± 0.009 | 0.679 ± 0.009 |
 
-### Barista right in about half of moods, 200 listeners
-
-| Policy | First 10 orders | Last 20 orders | All 60 |
-|---|---|---|---|
-| Random brew | 0.459 ± 0.014 | 0.466 ± 0.011 | 0.461 ± 0.009 |
-| Always the Barista's brew | 0.582 ± 0.020 | 0.598 ± 0.019 | 0.592 ± 0.018 |
-| Palate | 0.595 ± 0.019 | 0.731 ± 0.013 | 0.679 ± 0.012 |
-| Palate, brew choice only | 0.592 ± 0.019 | 0.712 ± 0.013 | 0.667 ± 0.013 |
-| Palate, 40% of orders rated | 0.587 ± 0.020 | 0.666 ± 0.017 | 0.632 ± 0.015 |
-| Best possible brew (knows the taste) | 0.787 ± 0.010 | 0.791 ± 0.009 | 0.789 ± 0.008 |
-
-### Barista wrong, 200 listeners
+### Mixer taste: Wants what the message asks for, on every song, 201 listeners
 
 | Policy | First 10 orders | Last 20 orders | All 60 |
 |---|---|---|---|
-| Random brew | 0.462 ± 0.013 | 0.469 ± 0.011 | 0.467 ± 0.009 |
-| Always the Barista's brew | 0.394 ± 0.013 | 0.396 ± 0.012 | 0.395 ± 0.011 |
-| Palate | 0.438 ± 0.013 | 0.699 ± 0.016 | 0.601 ± 0.013 |
-| Palate, brew choice only | 0.435 ± 0.013 | 0.677 ± 0.016 | 0.586 ± 0.013 |
-| Palate, 40% of orders rated | 0.414 ± 0.012 | 0.577 ± 0.017 | 0.504 ± 0.013 |
-| Best possible brew (knows the taste) | 0.797 ± 0.010 | 0.796 ± 0.009 | 0.795 ± 0.009 |
+| Random brew | 0.410 ± 0.013 | 0.420 ± 0.011 | 0.414 ± 0.010 |
+| Always the Barista's brew, same recipe on every song | 0.497 ± 0.016 | 0.506 ± 0.014 | 0.502 ± 0.013 |
+| Version 1 Palate (learns the brew, no Mixer) | 0.496 ± 0.017 | 0.538 ± 0.014 | 0.522 ± 0.013 |
+| Barista's brew + Mixer, no learning | 0.530 ± 0.017 | 0.538 ± 0.015 | 0.534 ± 0.014 |
+| Palate + Mixer (this build) | 0.531 ± 0.017 | 0.573 ± 0.014 | 0.556 ± 0.014 |
+| Palate + Mixer, 40% of orders rated | 0.529 ± 0.017 | 0.557 ± 0.015 | 0.544 ± 0.014 |
+| Best possible (knows the taste) | 0.598 ± 0.014 | 0.603 ± 0.012 | 0.601 ± 0.011 |
 
-### All three groups, equal mix (the mix is arbitrary), 600 listeners
+### Mixer taste: Wants all but one of those changes, 201 listeners
 
 | Policy | First 10 orders | Last 20 orders | All 60 |
 |---|---|---|---|
-| Random brew | 0.457 ± 0.008 | 0.461 ± 0.007 | 0.459 ± 0.005 |
-| Always the Barista's brew | 0.591 ± 0.016 | 0.597 ± 0.015 | 0.596 ± 0.015 |
-| Palate | 0.611 ± 0.015 | 0.747 ± 0.008 | 0.697 ± 0.010 |
-| Palate, brew choice only | 0.608 ± 0.015 | 0.728 ± 0.008 | 0.684 ± 0.010 |
-| Palate, 40% of orders rated | 0.600 ± 0.015 | 0.682 ± 0.011 | 0.647 ± 0.012 |
-| Best possible brew (knows the taste) | 0.794 ± 0.006 | 0.794 ± 0.005 | 0.795 ± 0.005 |
+| Random brew | 0.429 ± 0.012 | 0.431 ± 0.011 | 0.430 ± 0.010 |
+| Always the Barista's brew, same recipe on every song | 0.518 ± 0.018 | 0.524 ± 0.017 | 0.522 ± 0.016 |
+| Version 1 Palate (learns the brew, no Mixer) | 0.521 ± 0.018 | 0.572 ± 0.016 | 0.553 ± 0.015 |
+| Barista's brew + Mixer, no learning | 0.546 ± 0.018 | 0.549 ± 0.018 | 0.548 ± 0.017 |
+| Palate + Mixer (this build) | 0.548 ± 0.018 | 0.593 ± 0.016 | 0.577 ± 0.015 |
+| Palate + Mixer, 40% of orders rated | 0.547 ± 0.018 | 0.571 ± 0.017 | 0.562 ± 0.016 |
+| Best possible (knows the taste) | 0.637 ± 0.013 | 0.639 ± 0.012 | 0.639 ± 0.011 |
 
-### Paired difference from always serving the Barista's brew (same listeners, same orders)
+### Mixer taste: Judges only the brew (version 1 taste), 198 listeners
 
-| Group | Policy | First 10 | Last 20 | All 60 |
+| Policy | First 10 orders | Last 20 orders | All 60 |
+|---|---|---|---|
+| Random brew | 0.505 ± 0.013 | 0.495 ± 0.012 | 0.501 ± 0.010 |
+| Always the Barista's brew, same recipe on every song | 0.622 ± 0.025 | 0.610 ± 0.025 | 0.616 ± 0.024 |
+| Version 1 Palate (learns the brew, no Mixer) | 0.638 ± 0.023 | 0.728 ± 0.016 | 0.694 ± 0.016 |
+| Barista's brew + Mixer, no learning | 0.606 ± 0.024 | 0.594 ± 0.024 | 0.599 ± 0.023 |
+| Palate + Mixer (this build) | 0.618 ± 0.023 | 0.694 ± 0.016 | 0.666 ± 0.017 |
+| Palate + Mixer, 40% of orders rated | 0.610 ± 0.024 | 0.646 ± 0.020 | 0.631 ± 0.020 |
+| Best possible (knows the taste) | 0.802 ± 0.010 | 0.795 ± 0.010 | 0.798 ± 0.008 |
+
+### Barista group: Barista already right, 200 listeners
+
+| Policy | First 10 orders | Last 20 orders | All 60 |
+|---|---|---|---|
+| Random brew | 0.448 ± 0.014 | 0.449 ± 0.013 | 0.447 ± 0.011 |
+| Always the Barista's brew, same recipe on every song | 0.661 ± 0.019 | 0.667 ± 0.018 | 0.665 ± 0.017 |
+| Version 1 Palate (learns the brew, no Mixer) | 0.660 ± 0.020 | 0.690 ± 0.017 | 0.679 ± 0.017 |
+| Barista's brew + Mixer, no learning | 0.682 ± 0.015 | 0.685 ± 0.015 | 0.684 ± 0.014 |
+| Palate + Mixer (this build) | 0.681 ± 0.016 | 0.705 ± 0.015 | 0.697 ± 0.014 |
+| Palate + Mixer, 40% of orders rated | 0.683 ± 0.016 | 0.698 ± 0.015 | 0.692 ± 0.014 |
+| Best possible (knows the taste) | 0.698 ± 0.016 | 0.699 ± 0.015 | 0.698 ± 0.015 |
+
+### Barista group: Barista right in about half of moods, 200 listeners
+
+| Policy | First 10 orders | Last 20 orders | All 60 |
+|---|---|---|---|
+| Random brew | 0.440 ± 0.014 | 0.444 ± 0.012 | 0.443 ± 0.011 |
+| Always the Barista's brew, same recipe on every song | 0.541 ± 0.019 | 0.540 ± 0.016 | 0.539 ± 0.015 |
+| Version 1 Palate (learns the brew, no Mixer) | 0.546 ± 0.018 | 0.595 ± 0.017 | 0.573 ± 0.015 |
+| Barista's brew + Mixer, no learning | 0.556 ± 0.018 | 0.553 ± 0.015 | 0.553 ± 0.015 |
+| Palate + Mixer (this build) | 0.560 ± 0.018 | 0.600 ± 0.014 | 0.584 ± 0.014 |
+| Palate + Mixer, 40% of orders rated | 0.556 ± 0.018 | 0.575 ± 0.015 | 0.567 ± 0.014 |
+| Best possible (knows the taste) | 0.672 ± 0.017 | 0.669 ± 0.016 | 0.671 ± 0.015 |
+
+### Barista group: Barista wrong, 200 listeners
+
+| Policy | First 10 orders | Last 20 orders | All 60 |
+|---|---|---|---|
+| Random brew | 0.455 ± 0.014 | 0.453 ± 0.012 | 0.454 ± 0.011 |
+| Always the Barista's brew, same recipe on every song | 0.434 ± 0.013 | 0.432 ± 0.011 | 0.435 ± 0.010 |
+| Version 1 Palate (learns the brew, no Mixer) | 0.448 ± 0.013 | 0.551 ± 0.018 | 0.516 ± 0.013 |
+| Barista's brew + Mixer, no learning | 0.442 ± 0.013 | 0.443 ± 0.011 | 0.444 ± 0.010 |
+| Palate + Mixer (this build) | 0.455 ± 0.012 | 0.555 ± 0.015 | 0.517 ± 0.011 |
+| Palate + Mixer, 40% of orders rated | 0.448 ± 0.013 | 0.501 ± 0.014 | 0.479 ± 0.010 |
+| Best possible (knows the taste) | 0.665 ± 0.018 | 0.667 ± 0.017 | 0.667 ± 0.016 |
+
+### Paired difference (same listeners, same orders)
+
+| Listeners | Compared with | First 10 | Last 20 | All 60 |
 |---|---|---|---|---|
-| Barista already right | Palate | +0.002 ± 0.001 | +0.016 ± 0.003 | +0.011 ± 0.001 |
-| Barista already right | Palate, brew choice only | −0.000 ± 0.000 | +0.000 ± 0.000 | −0.000 ± 0.000 |
-| Barista already right | Palate, 40% of orders rated | +0.001 ± 0.001 | +0.008 ± 0.002 | +0.005 ± 0.001 |
-| Barista right in about half of moods | Palate | +0.013 ± 0.005 | +0.132 ± 0.017 | +0.086 ± 0.011 |
-| Barista right in about half of moods | Palate, brew choice only | +0.010 ± 0.005 | +0.114 ± 0.017 | +0.074 ± 0.011 |
-| Barista right in about half of moods | Palate, 40% of orders rated | +0.006 ± 0.003 | +0.067 ± 0.013 | +0.040 ± 0.008 |
-| Barista wrong | Palate | +0.044 ± 0.010 | +0.304 ± 0.018 | +0.206 ± 0.015 |
-| Barista wrong | Palate, brew choice only | +0.041 ± 0.010 | +0.282 ± 0.018 | +0.191 ± 0.014 |
-| Barista wrong | Palate, 40% of orders rated | +0.020 ± 0.007 | +0.181 ± 0.018 | +0.109 ± 0.013 |
+| All | Always the Barista's brew, same recipe on every song | +0.020 ± 0.004 | +0.073 ± 0.007 | +0.053 ± 0.005 |
+| Wants what the message asks for, on every song | Always the Barista's brew, same recipe on every song | +0.034 ± 0.005 | +0.067 ± 0.007 | +0.054 ± 0.005 |
+| Wants all but one of those changes | Always the Barista's brew, same recipe on every song | +0.031 ± 0.005 | +0.069 ± 0.008 | +0.055 ± 0.005 |
+| Judges only the brew (version 1 taste) | Always the Barista's brew, same recipe on every song | −0.005 ± 0.007 | +0.084 ± 0.017 | +0.050 ± 0.012 |
+| All | Version 1 Palate (learns the brew, no Mixer) | +0.014 ± 0.004 | +0.008 ± 0.006 | +0.010 ± 0.004 |
+| Wants what the message asks for, on every song | Version 1 Palate (learns the brew, no Mixer) | +0.035 ± 0.006 | +0.035 ± 0.007 | +0.034 ± 0.005 |
+| Wants all but one of those changes | Version 1 Palate (learns the brew, no Mixer) | +0.027 ± 0.006 | +0.021 ± 0.008 | +0.024 ± 0.005 |
+| Judges only the brew (version 1 taste) | Version 1 Palate (learns the brew, no Mixer) | −0.020 ± 0.008 | −0.034 ± 0.011 | −0.028 ± 0.008 |
 
-### What Palate did
+### What Palate + Mixer (this build) did
 
-| Group | Served the Barista's brew | Orders marked explored |
-|---|---|---|
-| Barista already right | 100.0% | 0.0% |
-| Barista right in about half of moods | 70.7% | 8.2% |
-| Barista wrong | 32.9% | 16.0% |
+| Listeners | Served the Barista's brew | Orders marked explored | Mixer changes kept, first 10 | Mixer changes kept, last 20 |
+|---|---|---|---|---|
+| Wants what the message asks for, on every song | 81.1% | 11.1% | 99.9% | 98.1% |
+| Wants all but one of those changes | 79.6% | 10.8% | 99.9% | 98.5% |
+| Judges only the brew (version 1 taste) | 72.6% | 9.0% | 99.9% | 99.6% |
 
 New listener, zero ratings, all 5040 combinations of mood, hour, weather and suggestion, 1,000 draws each: the Barista's brew was served 100.0% of the time. Worst cell: 99.9% (calm, 5:00, rain, Barista says espresso).
 
 After a single 2-star rating of the Barista's brew, it is still served 78.6% of the time in the same context.
+
+The Mixer's proposed changes for a loud, fast, sung song: a new listener gets 100.0% of them. After one 2-star rating of such an order, 99.9% of them, and the Barista's brew is still served 92.3% of the time.
 
 ## Limits
 
@@ -100,3 +146,5 @@ After a single 2-star rating of the Barista's brew, it is still served 78.6% of 
 - The Barista here is a stand-in with fixed rules, not the server's or Gemini.
 - Tastes do not change over time, and whether an order gets rated does not depend on how good it was. Both are kinder than reality.
 - Learning from saved recipes is covered by unit tests only, not by this simulation.
+- How listeners take the Mixer's changes is invented, and so is the equal mix of the three Mixer tastes. The gains below depend on that mix.
+- The songs are invented, and there are only 12. Real profiles are measured from placeholder songs so far.

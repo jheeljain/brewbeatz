@@ -5,7 +5,6 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { clampRecipe } from '@brewbeatz/shared';
-import { mix } from '@brewbeatz/palate';
 import { servedReason } from './barista/reason.js';
 import { shortlist } from './barista/shortlist.js';
 import { ApiError, safeError } from './errors.js';
@@ -63,19 +62,19 @@ export function createApp({
         baristaBrewId: understood.brewId,
         songs: choices,
         recentSongIds: await storage.recentSongIds(userId, RECENT_SONGS),
+        targets: understood.targets, // the Palate fits the brew to the song with the Mixer
       });
       const song = choices.find((s) => s.id === pick.songId);
       if (!song) throw new Error('The palate chose a song that was not offered');
-      // The Mixer fits the brew to this song; without a profile the brew's recipe plays as it is.
-      const mixed = mix({ targets: understood.targets, profile: song.profile, brewId: pick.brewId, recipe: pick.recipe });
-      const recipe = clampRecipe(mixed.recipe);
+      const recipe = clampRecipe(pick.recipe);
+      const changes = Array.isArray(pick.changes) ? pick.changes : [];
       const explored = pick.explored === true;
       const id = randomUUID();
       await storage.addOrder(userId, {
         id, songId: song.id, brewId: pick.brewId, decision: pick.decision, rating: null, createdAt: new Date().toISOString(),
       });
       const reason = servedReason({ understood, brewId: pick.brewId, recipe, mood, explored });
-      return { id, song, brewId: pick.brewId, recipe, mood, reason, explored, targets: understood.targets, barista: understood.source };
+      return { id, song, brewId: pick.brewId, recipe, changes, mood, reason, explored, targets: understood.targets, barista: understood.source };
     });
     res.status(201).json({ order });
   });
@@ -103,7 +102,7 @@ export function createApp({
 
   api.post('/recipes', user, async (req, res) => {
     const { userId } = req;
-    const { hour, weather: sky, ...fields } = parseSavedRecipe(req.body, await songs.list());
+    const { hour, weather: sky, orderId, ...fields } = parseSavedRecipe(req.body, await songs.list());
     const recipe = { id: randomUUID(), ...fields, createdAt: new Date().toISOString() };
     await queue(userId, async () => {
       if (!await storage.addRecipe(userId, recipe)) {
@@ -112,7 +111,10 @@ export function createApp({
       if (!recipe.mood) return;
       try {
         const palate = await palateOf(userId);
-        palate.learnRecipe({ context: { mood: recipe.mood, hour, weather: sky }, brewId: recipe.brewId, recipe: recipe.recipe });
+        // Saved from an order of the same song and brew: learn only the listener's own edits, not the Mixer's.
+        const order = orderId ? await storage.getOrder(userId, orderId) : null;
+        const decision = order && order.songId === recipe.songId && order.brewId === recipe.brewId ? order.decision : null;
+        palate.learnRecipe({ context: { mood: recipe.mood, hour, weather: sky }, brewId: recipe.brewId, recipe: recipe.recipe, decision });
         await storage.savePalate(userId, palate.toJSON());
       } catch (err) {
         console.error(`Recipe saved, but the palate did not learn from it: ${safeError(err)}`);

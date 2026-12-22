@@ -29,15 +29,21 @@ inside play(), which the UI calls from a click.
 
 ## Palate: `import { createPalate } from '@brewbeatz/palate'` (pure, no I/O, runs in Node)
 createPalate({ state?, rng?=Math.random }) -> {
-  choose({ context, baristaBrewId, songs, recentSongIds? }) -> { songId, brewId, recipe, explored:boolean, decision }
-  learn({ decision, reward })          // reward 0..1
-  learnRecipe({ context, brewId, recipe })  // the user saved this tweak
-  toJSON() -> state                    // JSON-safe, versioned; bad or old state = start fresh
+  choose({ context, baristaBrewId, songs, recentSongIds?, targets? })
+    -> { songId, brewId, recipe, changes, explored:boolean, decision }
+       // recipe = the brew as this listener likes it, fitted to the song by the Mixer (needs targets and the song's
+       // profile), keeping only the kinds of change this listener has not turned down. changes = what the Mixer did.
+  learn({ decision, reward })          // reward 0..1; also learns how they take each kind of Mixer change
+  learnRecipe({ context, brewId, recipe, decision? })  // the user saved this tweak; decision = the order it came
+       // from, so only their own edits are learnt, not the Mixer's changes for that song
+  toJSON() -> state                    // JSON-safe, version 2; version 1 state and decisions are still read
+                                       // (as "no Mixer changes"); anything else bad = start fresh
 }
 `import { mix } from '@brewbeatz/palate'` (pure):
-mix({ targets, profile, brewId, recipe }) -> { recipe, changes: { setting, from, to, because }[] }
+mix({ targets, profile, brewId, recipe, skip? }) -> { recipe, changes: { setting, from, to, because }[] }
   Fits the chosen brew's recipe to the song: only speed, tone, drums and vocals move, within MIX_BOUNDS, and the brew
-  keeps its traits (BREW_TRAITS in shared). No usable targets or profile = recipe unchanged. The server plays its result.
+  keeps its traits (BREW_TRAITS in shared). No usable targets or profile = recipe unchanged. skip = kinds not to make.
+  palate.choose calls it; the server does not call it itself.
 context = { mood, hour: 0-23, weather }.  decision = JSON-safe object, stored by the server and given back.
 songs = Song[] the Barista shortlisted (never empty). A new user must get the Barista's brew almost always.
 
@@ -47,12 +53,15 @@ GET    /api/health   -> { ok:true, storage:'mongo'|'file', barista:'gemini'|'rul
 GET    /api/songs    -> { songs: Song[] }
 GET    /api/weather?lat=&lon= -> { weather, tempC|null }   // coordinates rounded to 1 decimal, never stored or logged
 POST   /api/orders   { text?: string<=200, mood?: Mood, hour, weather }  (text or mood required)
-       -> 201 { order: { id, song, brewId, recipe, mood, reason, explored, targets, barista:'gemini'|'rules' } }
+       -> 201 { order: { id, song, brewId, recipe, changes, mood, reason, explored, targets, barista:'gemini'|'rules' } }
+       changes = what the Mixer changed for this song: { setting, from, to, because }[] (CHANGE_KINDS in the palate).
        targets = { energy, positivity, focus, space, vocals }, each 0..1 (`TARGETS`, `clampTargets` in shared):
        what the listener wants to hear, read from the message. Always present. Not yet used to change the recipe.
 POST   /api/orders/:id/rating { rating: 1..5 } -> { ok:true }   // reward=(rating-1)/4; the same order counts once
 GET    /api/recipes  -> { recipes: SavedRecipe[] } newest first
-POST   /api/recipes  { name<=60, songId, brewId, recipe, mood? , hour?, weather? } -> 201 { recipe: SavedRecipe }
+POST   /api/recipes  { name<=60, songId, brewId, recipe, mood? , hour?, weather?, orderId? } -> 201 { recipe: SavedRecipe }
+       orderId = the order it was customised from. If that order has the same song and brew, only the listener's own
+       edits are learnt. An unknown orderId is ignored.
 DELETE /api/recipes/:id -> 204
 SavedRecipe = { id, name, songId, brewId, recipe, mood|null, createdAt }
 A saved recipe with a mood also calls palate.learnRecipe.

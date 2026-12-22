@@ -8,4 +8,4 @@ import { buildPalate } from './src/palate.js';
 export const createPalate = ({ state, rng } = {}) => buildPalate({ state, rng });
 
 /** The Mixer: targets + song profile + brew recipe -> { recipe, changes }. Pure. See src/mixer.js. */
-export { MIX_BOUNDS, mix } from './src/mixer.js';
+export { CHANGE_KINDS, MIX_BOUNDS, mix } from './src/mixer.js';

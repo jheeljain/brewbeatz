@@ -37,7 +37,8 @@ test('an order comes back complete', async (t) => {
   const res = await call('POST', '/api/orders', { user, body: { text: 'thak gaya yaar', hour: 23, weather: 'rain' } });
   assert.equal(res.status, 201);
   const { order } = res.json;
-  assert.deepEqual(Object.keys(order).sort(), ['barista', 'brewId', 'explored', 'id', 'mood', 'reason', 'recipe', 'song', 'targets']);
+  assert.deepEqual(Object.keys(order).sort(), ['barista', 'brewId', 'changes', 'explored', 'id', 'mood', 'reason', 'recipe', 'song', 'targets']);
+  assert.deepEqual(order.changes, []); // these test songs have no profile
   assert.deepEqual(order.targets, clampTargets(order.targets));
   assert.ok(order.targets.energy < 0.3);
   assert.equal(order.mood, 'calm');
@@ -61,6 +62,23 @@ test('the Mixer fits the same order to each song', async (t) => {
   assert.ok(seen['fast-loud'].recipe.speed < brewSpeed(seen['fast-loud']), 'the fast song is slowed');
   assert.equal(seen['slow-quiet'].recipe.speed, brewSpeed(seen['slow-quiet']), 'the slow song keeps its speed');
   for (const o of Object.values(seen)) assert.equal(o.recipe.stems.vocals, 0);
+  assert.ok(seen['fast-loud'].changes.some((c) => c.setting === 'speed' && c.because === 'song-too-fast'));
+});
+
+test('a recipe saved from an order teaches only the listener\'s own edits', async (t) => {
+  const sung = { ...SONGS[2], id: 'sung', moods: ['sad'], profile: { version: 1, tempo: 80, loudness: -15, brightness: 1800, vocals: 0.9, drums: 2 } };
+  const targets = { energy: 0.3, positivity: 0.3, focus: 0.3, space: 0.6, vocals: 0.1 };
+  const barista = { kind: 'gemini', understand: async () => ({ mood: 'sad', brewId: 'latte', reason: null, targets, source: 'gemini' }) };
+  const { call, user, storage } = await start(t, { barista, songs: { list: async () => [sung] } });
+  const { order } = (await call('POST', '/api/orders', { user, body: { text: 'sad, no singing', hour: 14, weather: 'clear' } })).json;
+  assert.ok(order.changes.some((c) => c.because === 'vocals-unwanted'), JSON.stringify(order.changes));
+  const recipe = { ...order.recipe, reverb: Math.min(1, order.recipe.reverb + 0.2) };
+  const body = { name: 'mine', songId: 'sung', brewId: order.brewId, recipe, mood: 'sad', hour: 14, weather: 'clear' };
+  assert.equal((await call('POST', '/api/recipes', { user, body: { ...body, orderId: order.id } })).status, 201);
+  const tweak = (await storage.getPalate(user)).tweaks[order.brewId];
+  assert.ok(Math.abs(tweak.mean.vocals) < 1e-9 && tweak.mean.reverb > 0.19);
+  isError(await call('POST', '/api/recipes', { user, body: { ...body, orderId: 'nope' } }), 400, 'invalid_request');
+  assert.equal((await call('POST', '/api/recipes', { user, body: { ...body, name: 'b', orderId: randomUUID() } })).status, 201); // unknown order: relative to the brew
 });
 
 test('bad requests are refused', async (t) => {

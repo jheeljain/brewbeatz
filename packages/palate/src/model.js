@@ -3,7 +3,12 @@
 //   reward = PRIOR_MEAN + bonus·suggested                     prior mean: trust the Barista
 //          + listener + trust·suggested                       shared: generosity, how good the Barista is for them
 //          + brew[b] + brewMood[b,mood] + brewHour[b]·(sin,cos) + brewWet[b]·wet     per brew
-//          + song[s] + noise
+//          + song[s] + Σ mix[k]·amount[k] + noise              mix: how this listener takes each kind of Mixer change
+//
+// amount[k] (0..1) is how much of change kind k the Mixer made on this order (CHANGE_KINDS in mixer.js). Each mix[k]
+// has prior mean 0 and sd `mix`. A kind of change is made while its weight stays above -mixTrust, so the Mixer is
+// trusted until ratings say otherwise, without raising the rating an order is expected to get. What is learnt on
+// one song carries over to every song that would get the same kind of change.
 //
 // It is solved in its dual (kernel) form over the last MAX_OBS ratings. The answer is the same as keeping a 60+
 // dimensional covariance matrix, but the state is just a short list of ratings, each checked on its own, old ones
@@ -18,7 +23,11 @@ const IDS = BREWS.map((b) => b.id);
 /** Prior standard deviations, plus `bonus` (Barista's head start) and `explore` (Thompson scale). See RESULTS.md. */
 export const DEFAULTS = {
   bonus: 0.5, explore: 0.25, listener: 0.2, trust: 0.3, brew: 0.1, brewMood: 0.15, brewHour: 0.05, brewWet: 0.05, song: 0.1, noise: 0.25,
+  mixTrust: 0.1, mix: 0.1,
 };
+export const KINDS = 8; // CHANGE_KINDS.length
+const ZERO = new Array(KINDS).fill(0);
+const mixOf = (o) => o.mix ?? ZERO;
 
 const WET = { rain: 1, storm: 1, snow: 1, clear: -1, cloudy: -1, fog: -1 };
 const wet = (w) => (Object.hasOwn(WET, w) ? WET[w] : 0);
@@ -33,7 +42,7 @@ function covariance(p, a, b) {
     if (a.hour !== null && b.hour !== null) k += p.brewHour ** 2 * Math.cos(((a.hour - b.hour) * Math.PI) / 12);
   }
   if (a.songId !== null && a.songId === b.songId) k += p.song ** 2;
-  return k;
+  return k + p.mix ** 2 * dot(mixOf(a), mixOf(b));
 }
 
 const priorMean = (p, o) => PRIOR_MEAN + (o.suggested ? p.bonus : 0);
@@ -55,7 +64,22 @@ export function fit(obs, p) {
     },
     /** Posterior mean of one song's own effect, with brew and context already accounted for. */
     song: (songId) => dot(forward(L, obs.map((o) => (o.songId === songId ? p.song ** 2 : 0))), z),
+    /** Posterior mean and covariance of the weight on each kind of Mixer change. */
+    mixWeights() {
+      const v = ZERO.map((_, k) => forward(L, obs.map((o) => p.mix ** 2 * mixOf(o)[k])));
+      return {
+        mean: v.map((vk) => dot(vk, z)),
+        cov: v.map((vk, k) => v.map((vl, l) => (k === l ? p.mix ** 2 : 0) - dot(vk, vl))),
+      };
+    },
   };
+}
+
+/** Thompson sampling for the Mixer: a kind of change is made while its drawn weight is above -trust. */
+export function pickChanges({ mean, cov }, explore, trust, normal) {
+  const L = cholesky(cov);
+  const e = mean.map(normal);
+  return { keep: mean.map((m, k) => m + explore * dot(L[k], e) > -trust), expected: mean.map((m) => m > -trust) };
 }
 
 /** Thompson sampling: draw one plausible world (uncertainty scaled by `explore`) and take its best brew. */

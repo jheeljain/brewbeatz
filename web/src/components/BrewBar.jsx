@@ -129,6 +129,8 @@ function SaveForm({ state, weather, saved, say }) {
     setStatus({ busy: true, note: null, bad: false });
     try {
       const body = { name: name.trim(), songId: state.song.id, brewId: state.brewId, recipe: state.recipe };
+      // The order it came from, if any: the server then learns only your own edits, not the Mixer's for this song.
+      if (state.sourceId) body.orderId = state.sourceId;
       if (mood) Object.assign(body, { mood, hour: new Date().getHours(), weather: weather.weather });
       const recipe = await api.saveRecipe(body);
       saved.add(recipe);

@@ -5,18 +5,23 @@
 ## Method
 
 - **Model.** One Bayesian linear regression per listener, with Gaussian priors. Listener-wide effects: generosity, and how far to trust the Barista. Per-brew effects: overall, by mood, by hour (sine and cosine), and wet or dry weather. A song effect separates "disliked the song" from "disliked the brew". The Barista's suggestion is a head start in the prior mean.
+- **Mixer (version 2).** The Mixer fits the chosen brew to the song (slower, faster, softer or louder drums, darker, brighter, vocals off or up). The model has one more weight per kind of change, on how much of that change an order got. Each starts at 0 with sd `mix`, and a change is made while its drawn weight stays above `-mixTrust`, so a new listener hears every change and only ratings can turn one off. What is learnt on one song applies to any song that would get the same kind of change.
 - **Why this one.** Ratings are few, so effects are shared and shrunk hard toward the Barista. An independent model per brew would learn about the Barista separately in each brew.
-- **Choice of brew.** Thompson sampling with a scaled-down posterior spread. `explore` below 1 means less exploring than textbook Thompson sampling.
+- **Choice of brew and of changes.** Thompson sampling with a scaled-down posterior spread. `explore` below 1 means less exploring than textbook Thompson sampling.
 - **Settings.** `{{SETTINGS}}`
 
-## Simulation
+## Simulation (version 2, fixed before the Mixer settings were tuned)
 
-- **Hidden taste.** For each mood the listener has an ideal sound: a point in recipe space (speed, reverb, tone, warmth, drums, vocals, build) near one brew, plus random jitter. A brew's value falls with squared distance from it, on a bell curve. The model never sees this geometry.
-- **Groups.** *Already right*: the ideal is always the Barista's brew. *About half*: each mood has a 50% chance of that. *Wrong*: never the Barista's usual brew for that mood. In the last two groups, half of listeners also drift toward a softer brew at night.
+- **Songs.** 12 invented songs with profiles like the real ones: tempo 60 to 150 BPM, loudness, brightness, drum hits per second, and how much singing (about a third have little or none).
+- **What is heard.** A listener judges what they hear on that song, not the brew's settings: the song's tempo times the speed, its loudness and drums times the drum level, its brightness and the tone, its singing times the vocal level, plus reverb, warmth and build. The simulator shares no code with the model or the Mixer.
+- **Hidden taste.** For each mood the listener has a favourite brew (the Barista's, or another), heard on the song being played, plus jitter. A recipe's value falls with squared distance from that sound, on a bell curve.
+- **Barista groups.** *Already right*: the favourite is always the Barista's brew. *About half*: each mood has a 50% chance of that. *Wrong*: never the Barista's usual brew for that mood. In the last two groups, half of listeners also drift toward a softer brew at night.
+- **Mixer tastes.** *Wants what the message asks for*: in the four song dimensions their favourite sound moves 70% of the way from the brew's own sound toward what the message asked for (tempo and drums from energy, brightness from positivity and energy, singing from the vocals score), on every song. *All but one*: the same, except one dimension where they want the brew as it is. *Judges only the brew*: version 1 taste, so every change made for the song is a small loss.
+- **Messages.** The stand-in Barista gives targets from the mood, moved by noise (sd 0.1) on each order.
 - **Ratings.** Value, plus a personal song taste (sd 0.08), plus noise (sd 0.15), rounded to 1 to 5 stars and scaled to 0 to 1.
 - **Orders.** 60 each. Moods are unevenly common, hours cluster around habits, and weather persists. Every policy meets the same listeners, orders and noise, and avoids the last 3 songs where it can.
-- **Tuning.** The simulator was fixed first. Random settings were then compared on 300 tuning listeners, keeping only settings that (a) gave new users the Barista's brew at least 93% of the time in every cell of a reduced grid and (b) still served it at least 75% of the time after a single 2-star rating. The setting used is a hand-picked variant of one of the two best (a tie), checked on the tuning listeners only.
-- **Held-out seeds.** The tables use seeds never used for tuning. An earlier version was evaluated on a different held-out set. It scored higher (0.722 against 0.590 for the Barista, over all groups and 60 orders), but it dropped the Barista's brew after one 2-star rating, so rule (b) was added, the model was retuned, and a fresh set was used here.
+- **Tuning.** The brew settings are unchanged from version 1. Only `mixTrust` and `mix` were tuned, by a grid on 300 tuning listeners, keeping settings where a new listener gets at least 97% of the proposed changes, and after one 2-star rating of a changed order still at least 75% of them and the Barista's brew at least 75% of the time. The best setting (`mixTrust` 0.1, `mix` 0.1) tied with two others; larger `mix`, which learns faster, scored lower.
+- **Held-out seeds.** The tables use a fresh set of seeds never used for tuning (the version 1 held-out sets are not reused).
 - **Intervals.** 95%, across listeners.
 
 ## Results
@@ -32,3 +37,5 @@ Reward is 0 (1 star) to 1 (5 stars).
 - The Barista here is a stand-in with fixed rules, not the server's or Gemini.
 - Tastes do not change over time, and whether an order gets rated does not depend on how good it was. Both are kinder than reality.
 - Learning from saved recipes is covered by unit tests only, not by this simulation.
+- How listeners take the Mixer's changes is invented, and so is the equal mix of the three Mixer tastes. The gains below depend on that mix.
+- The songs are invented, and there are only 12. Real profiles are measured from placeholder songs so far.

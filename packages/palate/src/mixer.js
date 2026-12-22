@@ -4,6 +4,9 @@ import { TARGETS, brewById, clampRecipe, traitsOf } from '@brewbeatz/shared';
 
 /** How far the Mixer may move each setting from the brew's recipe. Reverb, warmth and build are never touched. */
 export const MIX_BOUNDS = { speed: 0.12, tone: 0.15, drums: 0.3 };
+/** Every kind of change, in a fixed order: the Palate learns one weight for each. */
+export const CHANGE_KINDS = ['song-too-fast', 'song-too-slow', 'song-too-intense', 'song-too-gentle',
+  'song-too-bright', 'song-too-dark', 'vocals-unwanted', 'vocals-wanted'];
 const GAP = { tempo: 0.05, intensity: 0.2, brightness: 0.15 }; // differences smaller than these are left alone
 
 const finite = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -56,15 +59,19 @@ function proposals(t, p, base) {
   return out;
 }
 
+/** How big a change is, 0..1: a share of its bound, and 1 for any change to the vocals. */
+export const amountOf = (c) => (c.setting === 'vocals' ? 1 : Math.min(1, Math.abs(c.to - c.from) / MIX_BOUNDS[c.setting]));
+
 const read = (r, k) => (k in r.stems ? r.stems[k] : r[k]);
 const write = (r, k, v) => { if (k in r.stems) r.stems[k] = v; else r[k] = v; };
 
 /**
- * mix({ targets, profile, brewId, recipe }) -> { recipe, changes: Change[] }
+ * mix({ targets, profile, brewId, recipe, skip? }) -> { recipe, changes: Change[] }
+ * skip = kinds of change (CHANGE_KINDS) not to make.
  * recipe is the brew's recipe as this listener likes it (the Palate's choice). Without usable targets or a
  * profile, the recipe comes back unchanged. Each change is kept only as far as the brew keeps its traits.
  */
-export function mix({ targets, profile, brewId, recipe }) {
+export function mix({ targets, profile, brewId, recipe, skip = [] }) {
   const base = clampRecipe(recipe);
   if (!usableTargets(targets) || !usableProfile(profile) || !brewById(brewId)) return { recipe: base, changes: [] };
   const keep = traitsOf(brewId, base);
@@ -72,6 +79,7 @@ export function mix({ targets, profile, brewId, recipe }) {
   const out = structuredClone(base);
   const changes = [];
   for (const [setting, wanted, because] of proposals(targets, profile, base)) {
+    if (skip.includes(because)) continue;
     const from = read(base, setting);
     for (const share of [1, 0.75, 0.5, 0.25]) { // back off until the brew is still itself
       const trial = structuredClone(out);

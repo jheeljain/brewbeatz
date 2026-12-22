@@ -21,7 +21,7 @@ const share = (p, check, over) => {
 
 test('choose returns the contract shape and JSON-safe values', () => {
   const c = ask(createPalate({ rng: seeded(1) }));
-  assert.deepEqual(Object.keys(c).sort(), ['brewId', 'decision', 'explored', 'recipe', 'songId']);
+  assert.deepEqual(Object.keys(c).sort(), ['brewId', 'changes', 'decision', 'explored', 'recipe', 'songId']);
   assert.ok(brewById(c.brewId));
   assert.equal(typeof c.explored, 'boolean');
   assert.deepEqual(c.recipe, clampRecipe(c.recipe));
@@ -173,12 +173,12 @@ test('corrupt state never throws; broken rows are dropped and good ones kept', (
   rate(p, ask(p), 1);
   const good = p.toJSON();
   const row = good.ratings[0];
-  const fresh = { version: 1, ratings: [], tweaks: {} };
+  const fresh = { version: 2, ratings: [], tweaks: {} };
   for (const bad of [null, undefined, 0, 'x', [], {}, { ...good, version: 99 }, { ...good, ratings: 'x' }]) {
     assert.deepEqual(createPalate({ state: bad }).toJSON(), fresh);
   }
-  const broken = [null, 7, [], {}, { ...row, reward: NaN }, { ...row, reward: 1e300 }, { ...row, weight: 0 }, { ...row, weight: 1e-300 }, { ...row, brewId: '__proto__' }];
-  const mixed = createPalate({ rng: seeded(1), state: { version: 1, ratings: [...broken, row], tweaks: { latte: { n: 1e9 }, decaf: { n: 2, flip: 0, mean: { speed: 'x' } }, __proto__: {} } } });
+  const broken = [null, 7, [], {}, { ...row, mix: [1] }, { ...row, mix: Array(8).fill(2) }, { ...row, reward: NaN }, { ...row, reward: 1e300 }, { ...row, weight: 0 }, { ...row, weight: 1e-300 }, { ...row, brewId: '__proto__' }];
+  const mixed = createPalate({ rng: seeded(1), state: { version: 2, ratings: [...broken, row], tweaks: { latte: { n: 1e9 }, decaf: { n: 2, flip: 0, mean: { speed: 'x' } }, __proto__: {} } } });
   assert.deepEqual(mixed.toJSON(), good);
   ask(mixed);
 });
@@ -188,7 +188,7 @@ test('learn and learnRecipe ignore bad input and leave state untouched', () => {
   const { decision } = ask(p);
   const before = p.toJSON();
   for (const reward of [NaN, Infinity, -0.1, 1.1, '1', null, undefined]) p.learn({ decision, reward });
-  for (const d of [null, undefined, 'x', [], {}, { ...decision, version: 2 }, { ...decision, brewId: 'mocha' }]) p.learn({ decision: d, reward: 1 });
+  for (const d of [null, undefined, 'x', [], {}, { ...decision, version: 3 }, { ...decision, brewId: 'mocha' }, { ...decision, mix: [2] }]) p.learn({ decision: d, reward: 1 });
   p.learn();
   p.learnRecipe();
   p.learnRecipe({ context: calm, brewId: 'mocha', recipe: {} });

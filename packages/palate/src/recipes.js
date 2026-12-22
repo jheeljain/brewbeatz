@@ -9,8 +9,12 @@ const get = (r, k) => (k in LIMITS ? r[k] : r.stems[k]);
 const finite = (v) => typeof v === 'number' && Number.isFinite(v);
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-/** Folds one saved recipe into a brew's tweak. A missing or broken setting counts as "left alone". */
-export function addSave(tweak, brewId, recipe) {
+/**
+ * Folds one saved recipe into a brew's tweak. A missing or broken setting counts as "left alone".
+ * shift = what the Mixer changed on the order this was saved from ({ speed, tone, drums, vocals }), so only the
+ * listener's own edits are learnt, not the changes made for that one song.
+ */
+export function addSave(tweak, brewId, recipe, shift = {}) {
   const base = brewById(brewId).recipe;
   const saved = clampRecipe(recipe);
   const n = Math.min((tweak?.n ?? 0) + 1, MAX_SAVES);
@@ -18,7 +22,8 @@ export function addSave(tweak, brewId, recipe) {
   const mean = {};
   for (const k of KEYS) {
     const raw = k in LIMITS ? recipe[k] : recipe.stems?.[k];
-    mean[k] = step(tweak?.mean[k] ?? 0, finite(raw) ? get(saved, k) - get(base, k) : 0);
+    const moved = finite(shift[k]) ? shift[k] : 0;
+    mean[k] = step(tweak?.mean[k] ?? 0, finite(raw) ? get(saved, k) - moved - get(base, k) : 0);
   }
   const flipped = typeof recipe.build === 'boolean' && recipe.build !== base.build;
   return { n, mean, flip: step(tweak?.flip ?? 0, flipped ? 1 : 0) };

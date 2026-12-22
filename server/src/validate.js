@@ -10,6 +10,7 @@ const absent = (v) => v === undefined || v === null;
 const body = (b) => (b && typeof b === 'object' && !Array.isArray(b) ? b : bad('Send a JSON object.'));
 const oneOf = (v, list, name) => (list.includes(v) ? v : bad(`${name} must be one of: ${list.join(', ')}.`));
 const hourOf = (v) => (Number.isInteger(v) && v >= 0 && v <= 23 ? v : bad('hour must be a whole number from 0 to 23.'));
+const uuidOf = (v) => (isUuid(v) ? v.toLowerCase() : bad('orderId must be a UUID.'));
 
 export function parseUserId(v) {
   if (!isUuid(v)) throw new ApiError(400, 'invalid_user', 'The x-user-id header must be a UUID.');
@@ -52,6 +53,7 @@ export function parseSavedRecipe(raw, songs) {
     mood: absent(b.mood) ? null : oneOf(b.mood, MOODS, 'mood'),
     hour: absent(b.hour) ? null : hourOf(b.hour),
     weather: absent(b.weather) ? 'unknown' : oneOf(b.weather, WEATHERS, 'weather'),
+    orderId: absent(b.orderId) ? null : uuidOf(b.orderId),
   };
 }
 
