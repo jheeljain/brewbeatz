@@ -72,7 +72,7 @@ export function createApp({
         id, songId: song.id, brewId: pick.brewId, decision: pick.decision, rating: null, createdAt: new Date().toISOString(),
       });
       const reason = servedReason({ understood, brewId: pick.brewId, recipe, mood, explored });
-      return { id, song, brewId: pick.brewId, recipe, mood, reason, explored, barista: understood.source };
+      return { id, song, brewId: pick.brewId, recipe, mood, reason, explored, targets: understood.targets, barista: understood.source };
     });
     res.status(201).json({ order });
   });

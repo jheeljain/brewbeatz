@@ -1,4 +1,4 @@
-import { BREWS, MOODS } from '@brewbeatz/shared';
+import { BREWS, MOODS, TARGETS, clampTargets } from '@brewbeatz/shared';
 
 // Each entry: [mood it points to, mood when negated, weight, words and phrases].
 // "not happy" points to sad, while "can't sleep" still points to calm.
@@ -150,22 +150,25 @@ const MOOD_BREWS = {
   romantic: { 'pour-over': 2, latte: 1.8 },
 };
 
-/** The Barista without AI: word scores, then the time of day and the weather. */
-export function understandByRules({ text = null, mood = null, hour, weather }) {
+/** What the words say: mood and brew scores, plus whether a task is waiting, finished, or they are tired or want rest. */
+function readSignals(text) {
   const moods = zeros(MOODS);
   const brews = zeros(BREWS.map((b) => b.id));
   const items = text ? parse(text) : [];
   markNegations(items);
   let todo = false;       // a task they say they must do
   let mentioned = false;  // a task they only bring up
+  let finished = false;   // a task they say is done
   let wantsRest = false;
+  let tired = false;
   for (const { hit, negator, task } of items) {
     if (!hit) continue;
     const isFocus = hit.moods.some(([m]) => m === 'focused');
-    if (isFocus && task === 'done') { moods.happy += 1; continue; }
+    if (isFocus && task === 'done') { moods.happy += 1; finished = true; continue; }
     if (task === 'todo') todo = true;
     if (isFocus && task === 'mentioned' && !negator) mentioned = true;
     if (!negator && hit.moods.some(([m, not]) => m === 'calm' && not === 'calm')) wantsRest = true;
+    if (!negator && hit.moods.some(([m, not]) => m === 'calm' && not === 'energetic')) tired = true;
     for (const [is, isNot, weight] of hit.moods) {
       const wantsFocus = is === 'focused' && CANT.has(negator); // "can't focus" asks for focus
       const points = !negator || wantsFocus ? is : isNot;
@@ -177,8 +180,52 @@ export function understandByRules({ text = null, mood = null, hour, weather }) {
       brews[brew] += negator && !wantsSleep ? -weight : weight;
     }
   }
-
   const hasGoal = todo || (mentioned && !wantsRest);
+  return { moods, brews, hasGoal, finished: finished && !hasGoal, wantsRest, tired };
+}
+
+// Where each mood starts: energy, positivity, focus, space, vocals.
+const MOOD_TARGETS = {
+  calm: [0.25, 0.55, 0.4, 0.7, 0.5],
+  happy: [0.7, 0.85, 0.3, 0.4, 0.75],
+  sad: [0.3, 0.25, 0.3, 0.6, 0.6],
+  energetic: [0.9, 0.7, 0.3, 0.3, 0.7],
+  focused: [0.4, 0.5, 0.85, 0.4, 0.15],
+  romantic: [0.45, 0.7, 0.25, 0.55, 0.75],
+};
+// How each brew nudges them.
+const BREW_NUDGES = {
+  espresso: { energy: 0.15, space: -0.1 },
+  'cold-brew': { energy: -0.15, space: 0.2 },
+  'pour-over': { space: 0.05 },
+  latte: { energy: -0.1, space: 0.05 },
+  decaf: { focus: 0.1, vocals: -1 },
+};
+
+/** Targets from a mood and brew, adjusted by what the words said and by the hour and weather. */
+function targetsFrom({ mood, brewId, hour, weather, signals }) {
+  const t = Object.fromEntries(TARGETS.map((k, i) => [k, MOOD_TARGETS[mood][i]]));
+  for (const [k, d] of Object.entries(BREW_NUDGES[brewId] ?? {})) t[k] += d;
+  if (signals.tired) t.energy -= 0.15;
+  if (signals.hasGoal) { t.focus = Math.max(t.focus, 0.8); t.vocals = Math.min(t.vocals, 0.2); }
+  else if (signals.wantsRest || signals.finished) t.focus = Math.min(t.focus, 0.3);
+  if (isNight(hour)) { t.energy -= 0.05; t.space += 0.05; }
+  if (['rain', 'storm', 'fog'].includes(weather)) t.space += 0.05;
+  return clampTargets(t);
+}
+
+/**
+ * Targets for a mood and brew someone else chose (Gemini), using what the words say.
+ * readTargets({ text, mood, brewId, hour, weather }) -> Targets
+ */
+export function readTargets({ text = null, mood, brewId, hour, weather }) {
+  return targetsFrom({ mood, brewId, hour, weather, signals: readSignals(text) });
+}
+
+/** The Barista without AI: word scores, then the time of day and the weather. */
+export function understandByRules({ text = null, mood = null, hour, weather }) {
+  const signals = readSignals(text);
+  const { moods, brews, hasGoal } = signals;
   if (hasGoal) moods.focused = Math.max(moods.focused, moods.calm + 1);
 
   const [topMood, score] = best(moods);
@@ -192,5 +239,6 @@ export function understandByRules({ text = null, mood = null, hour, weather }) {
   if (['rain', 'snow', 'fog'].includes(weather)) brews.latte += 0.5;
   if (weather === 'storm') brews['cold-brew'] += 0.5;
 
-  return { mood: finalMood, brewId: best(brews)[0] };
+  const brewId = best(brews)[0];
+  return { mood: finalMood, brewId, targets: targetsFrom({ mood: finalMood, brewId, hour, weather, signals }) };
 }

@@ -46,3 +46,19 @@ export function clampRecipe(r) {
   for (const s of STEMS) out.stems[s] = clamp(stems[s], STEM_LIMITS);
   return out;
 }
+
+/**
+ * What the listener wants to hear, each 0..1, read from their message by the Barista.
+ * energy = pace and punch, positivity = bright vs heavy, focus = help concentrating,
+ * space = room and reverb, vocals = how much singing they want.
+ * @typedef {{energy:number, positivity:number, focus:number, space:number, vocals:number}} Targets
+ */
+export const TARGETS = ['energy', 'positivity', 'focus', 'space', 'vocals'];
+
+/** Always returns complete Targets in 0..1, rounded to 2 decimals; anything missing or invalid becomes 0.5. */
+export function clampTargets(t) {
+  const src = t && typeof t === 'object' ? t : {};
+  const out = {};
+  for (const k of TARGETS) out[k] = Math.round(clamp(src[k], [0, 1, 0.5]) * 100) / 100;
+  return out;
+}

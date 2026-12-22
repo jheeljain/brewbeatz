@@ -39,7 +39,9 @@ GET    /api/health   -> { ok:true, storage:'mongo'|'file', barista:'gemini'|'rul
 GET    /api/songs    -> { songs: Song[] }
 GET    /api/weather?lat=&lon= -> { weather, tempC|null }   // coordinates rounded to 1 decimal, never stored or logged
 POST   /api/orders   { text?: string<=200, mood?: Mood, hour, weather }  (text or mood required)
-       -> 201 { order: { id, song, brewId, recipe, mood, reason, explored, barista:'gemini'|'rules' } }
+       -> 201 { order: { id, song, brewId, recipe, mood, reason, explored, targets, barista:'gemini'|'rules' } }
+       targets = { energy, positivity, focus, space, vocals }, each 0..1 (`TARGETS`, `clampTargets` in shared):
+       what the listener wants to hear, read from the message. Always present. Not yet used to change the recipe.
 POST   /api/orders/:id/rating { rating: 1..5 } -> { ok:true }   // reward=(rating-1)/4; the same order counts once
 GET    /api/recipes  -> { recipes: SavedRecipe[] } newest first
 POST   /api/recipes  { name<=60, songId, brewId, recipe, mood? , hour?, weather? } -> 201 { recipe: SavedRecipe }
@@ -51,3 +53,5 @@ A saved recipe with a mood also calls palate.learnRecipe.
 Dev: server on 3001, Vite on 5173 proxying /api. Production: one process, the server serves `web/dist` and /api.
 Works with NO keys and NO database: rules Barista + file storage in `server/data`.
 MONGODB_URI -> mongo storage. GEMINI_API_KEY (+ GEMINI_MODEL) -> Gemini Barista, falling back to rules on any failure.
+Barista: understand({ text, mood, hour, weather }) -> { mood, brewId, reason|null, targets, source }. If Gemini's targets
+are missing or unusable (any value not a number within -0.1..1.1), the rules read them for Gemini's mood and brew.
