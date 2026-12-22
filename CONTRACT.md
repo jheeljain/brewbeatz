@@ -6,7 +6,11 @@ Plain JavaScript, ES modules, JSDoc types. Node 20+. Tests: `node --test`. No Ty
 
 ## Song (web/public/songs/songs.json is an array of these; the server reads that file)
 { id, title, artist, licence, sourceUrl, bpm, durationSec, moods: Mood[] (1-3),
-  stems: { vocals, drums, bass, other } }   // stem = URL path such as "/songs/<id>/vocals.mp3"
+  stems: { vocals, drums, bass, other }, profile? }   // stem = URL path such as "/songs/<id>/vocals.mp3"
+profile = { version:1, tempo: BPM|null (null = no drums), loudness: dB RMS of the mix (-80..0), brightness: Hz (spectral
+  centroid), vocals: share of the song with audible singing 0..1, drums: drum hits per second }
+Measured once by `packages/engine/scripts/profile-songs.py` (split-song.py does it for new songs). Optional: the
+server drops a missing or unusable profile and the song still plays.
 If env SONGS_BASE_URL is set the SERVER prefixes stem paths with it. Clients use the URLs as given.
 
 ## Engine: `import { createEngine } from '@brewbeatz/engine'` (browser)

@@ -4,7 +4,8 @@
   python3 split-song.py song.mp3 --id night-bus --title "Night Bus" --artist "Someone" \\
       --licence CC-BY-4.0 --source-url https://example.org/night-bus --bpm 92 --moods calm,sad
 
-Needs ffmpeg, and Demucs (pip install demucs) unless --stems-dir gives stems that already exist.
+Also measures the song's profile (tempo, loudness, brightness, vocals, drums) for the Mixer.
+Needs ffmpeg and numpy, and Demucs (pip install demucs) unless --stems-dir gives stems that already exist.
 """
 import argparse
 import importlib.util

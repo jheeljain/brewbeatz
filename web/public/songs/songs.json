@@ -16,6 +16,14 @@
       "drums": "/songs/porchlight-hours/drums.mp3",
       "bass": "/songs/porchlight-hours/bass.mp3",
       "other": "/songs/porchlight-hours/other.mp3"
+    },
+    "profile": {
+      "version": 1,
+      "tempo": 71.9,
+      "loudness": -15.9,
+      "brightness": 2080,
+      "vocals": 0.94,
+      "drums": 1.93
     }
   },
   {
@@ -35,6 +43,14 @@
       "drums": "/songs/paper-kites-at-noon/drums.mp3",
       "bass": "/songs/paper-kites-at-noon/bass.mp3",
       "other": "/songs/paper-kites-at-noon/other.mp3"
+    },
+    "profile": {
+      "version": 1,
+      "tempo": 116.7,
+      "loudness": -15.7,
+      "brightness": 1900,
+      "vocals": 0.94,
+      "drums": 3.6
     }
   },
   {
@@ -54,6 +70,14 @@
       "drums": "/songs/last-tram-home/drums.mp3",
       "bass": "/songs/last-tram-home/bass.mp3",
       "other": "/songs/last-tram-home/other.mp3"
+    },
+    "profile": {
+      "version": 1,
+      "tempo": 78.2,
+      "loudness": -16.4,
+      "brightness": 1620,
+      "vocals": 0.95,
+      "drums": 1.6
     }
   },
   {
@@ -73,6 +97,14 @@
       "drums": "/songs/copper-circuits/drums.mp3",
       "bass": "/songs/copper-circuits/bass.mp3",
       "other": "/songs/copper-circuits/other.mp3"
+    },
+    "profile": {
+      "version": 1,
+      "tempo": 128.4,
+      "loudness": -13.3,
+      "brightness": 1600,
+      "vocals": 0.9,
+      "drums": 3.55
     }
   },
   {
@@ -92,6 +124,14 @@
       "drums": "/songs/quiet-margins/drums.mp3",
       "bass": "/songs/quiet-margins/bass.mp3",
       "other": "/songs/quiet-margins/other.mp3"
+    },
+    "profile": {
+      "version": 1,
+      "tempo": 89.6,
+      "loudness": -14.8,
+      "brightness": 1660,
+      "vocals": 0.93,
+      "drums": 3.17
     }
   }
 ]

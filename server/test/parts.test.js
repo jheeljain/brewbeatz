@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { WEATHERS } from '@brewbeatz/shared';
 import { readConfig } from '../src/config.js';
-import { createSongs } from '../src/songs.js';
+import { cleanProfile, createSongs } from '../src/songs.js';
 import { createWeather, weatherFromCode } from '../src/weather.js';
 import { SONGS, tempDir } from './helpers.js';
 
@@ -55,6 +55,25 @@ test('songs: reads the file, adds the base address, skips bad entries, notices c
   assert.equal((await songs.list()).length, 1);
   await writeFile(file, JSON.stringify(SONGS));
   assert.equal((await songs.list()).length, SONGS.length);
+});
+
+test('songs: a good profile is kept, a bad one is dropped and the song still plays', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const dir = await tempDir(t);
+  const file = join(dir, 'songs.json');
+  const profile = { version: 1, tempo: 128.4, loudness: -13.3, brightness: 1600, vocals: 0.9, drums: 3.55 };
+  const bad = [null, 'x', { ...profile, version: 2 }, { ...profile, vocals: 2 }, { ...profile, tempo: '120' }, { ...profile, drums: undefined }];
+  const listed = [
+    { ...SONGS[0], profile: { ...profile, extra: 'dropped' } }, { ...SONGS[1], profile: { ...profile, tempo: null } }, SONGS[2],
+    ...bad.map((p, i) => ({ ...SONGS[3 + i], profile: p })),
+  ];
+  await writeFile(file, JSON.stringify(listed));
+  const list = await createSongs({ files: [file] }).list();
+  assert.equal(list.length, listed.length);
+  assert.deepEqual(list[0].profile, profile);
+  assert.equal(list[1].profile.tempo, null);
+  for (const s of list.slice(2)) assert.ok(!('profile' in s), s.id);
+  for (const p of bad) assert.equal(cleanProfile(p), null);
 });
 
 test('config: defaults work and bad values are explained', () => {

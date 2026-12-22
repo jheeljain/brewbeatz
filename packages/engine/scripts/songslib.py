@@ -77,6 +77,19 @@ def write_songs(songs_dir, songs):
         raise
 
 
+def measured_profile(stem_files, bpm=None):
+    """The song's profile, or None with a warning if it cannot be measured: the song still plays without one."""
+    try:
+        from profiling import profile_files, tempo_agrees
+        profile = profile_files(stem_files, bpm)
+    except Exception as e:  # numpy missing, ffmpeg missing, unreadable audio
+        print(f"Warning: no profile measured ({e}). Add it later with profile-songs.py.", flush=True)
+        return None
+    if not tempo_agrees(profile["tempo"], bpm):
+        print(f"Warning: measured tempo {profile['tempo']} BPM does not match the given {bpm} BPM.", flush=True)
+    return profile
+
+
 def install_song(songs_dir, meta, stem_files):
     """Encode four stem files and add the song, or replace the one with the same id."""
     songs_dir = Path(songs_dir)
@@ -94,6 +107,9 @@ def install_song(songs_dir, meta, stem_files):
             raise SongError(f"The stems differ in length: {dict(zip(STEMS, lengths))}")
         song = {**meta, "durationSec": round(max(lengths), 2),
                 "stems": {stem: f"/songs/{song_id}/{stem}.mp3" for stem in STEMS}}
+        profile = measured_profile({stem: work / f"{stem}.mp3" for stem in STEMS}, meta.get("bpm"))
+        if profile:
+            song["profile"] = profile
         at = next((i for i, s in enumerate(songs) if s.get("id") == song_id), None)
         if at is None:
             songs.append(song)
