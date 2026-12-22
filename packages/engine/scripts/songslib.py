@@ -1,0 +1,117 @@
+"""Shared by make-placeholders.py and split-song.py: encoding stems and editing songs.json safely."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+STEMS = ["vocals", "drums", "bass", "other"]
+REPO = Path(__file__).resolve().parents[3]
+DEFAULT_SONGS_DIR = REPO / "web" / "public" / "songs"
+
+
+class SongError(Exception):
+    """A problem to show the user in one line."""
+
+
+def moods():
+    """The moods in packages/shared/index.js, so there is one list only."""
+    text = (REPO / "packages" / "shared" / "index.js").read_text()
+    found = re.search(r"export const MOODS = \[(.*?)\]", text, re.S)
+    if not found:
+        raise SongError("Could not find MOODS in packages/shared/index.js")
+    return re.findall(r"'([^']+)'", found.group(1))
+
+
+def run(cmd, what):
+    try:
+        return subprocess.run([str(c) for c in cmd], check=True, capture_output=True, text=True).stdout
+    except FileNotFoundError:
+        raise SongError(f"{cmd[0]} is not installed (needed for {what})") from None
+    except subprocess.CalledProcessError as e:
+        tail = "\n".join((e.stderr or "").strip().splitlines()[-4:])
+        raise SongError(f"{what} failed:\n{tail}") from None
+
+
+def encode_mp3(source, target):
+    run(["ffmpeg", "-v", "error", "-y", "-i", source, "-map", "0:a:0", "-map_metadata", "-1",
+         "-ar", "44100", "-ac", "2", "-c:a", "libmp3lame", "-b:a", "128k", "-f", "mp3", target],
+        f"encoding {Path(source).name}")
+
+
+def duration(path):
+    out = run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+              f"reading {Path(path).name}")
+    try:
+        return float(out.strip())
+    except ValueError:
+        raise SongError(f"{path} has no readable duration") from None
+
+
+def read_songs(songs_dir):
+    path = Path(songs_dir) / "songs.json"
+    if not path.exists():
+        return []
+    try:
+        songs = json.loads(path.read_text())
+    except json.JSONDecodeError as e:
+        raise SongError(f"{path} is not valid JSON ({e}); fix it first") from None
+    if not isinstance(songs, list):
+        raise SongError(f"{path} should hold a list")
+    return songs
+
+
+def write_songs(songs_dir, songs):
+    """Replace songs.json in one step, so a reader never sees half a file."""
+    fd, tmp = tempfile.mkstemp(dir=songs_dir, prefix=".songs-", suffix=".json")
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(songs, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, Path(songs_dir) / "songs.json")
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+def install_song(songs_dir, meta, stem_files):
+    """Encode four stem files and add the song, or replace the one with the same id."""
+    songs_dir = Path(songs_dir)
+    songs_dir.mkdir(parents=True, exist_ok=True)
+    songs = read_songs(songs_dir)
+    song_id = meta["id"]
+    final = songs_dir / song_id
+    work = Path(tempfile.mkdtemp(dir=songs_dir, prefix=".new-"))
+    old = work.with_name(work.name.replace(".new-", ".old-"))
+    try:
+        for stem in STEMS:
+            encode_mp3(stem_files[stem], work / f"{stem}.mp3")
+        lengths = [duration(work / f"{stem}.mp3") for stem in STEMS]
+        if max(lengths) - min(lengths) > 0.1:
+            raise SongError(f"The stems differ in length: {dict(zip(STEMS, lengths))}")
+        song = {**meta, "durationSec": round(max(lengths), 2),
+                "stems": {stem: f"/songs/{song_id}/{stem}.mp3" for stem in STEMS}}
+        at = next((i for i, s in enumerate(songs) if s.get("id") == song_id), None)
+        if at is None:
+            songs.append(song)
+        else:
+            songs[at] = song
+        work.chmod(0o755)
+        if final.exists():
+            final.rename(old)
+        try:
+            work.rename(final)
+            write_songs(songs_dir, songs)
+        except BaseException:
+            if final.exists() and old.exists():
+                shutil.rmtree(final)
+            if old.exists():
+                old.rename(final)
+            raise
+        return song
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(old, ignore_errors=True)

@@ -1,0 +1,27 @@
+# One free web service that serves both the site and the API.
+# Render wipes a free service's disk on every restart and deploy, so set MONGODB_URI there:
+# without it, tastes and saved recipes are lost each time.
+services:
+  - type: web
+    name: brewbeatz
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Render does not document the number of proxies; 3 is what its users report.
+      # If everyone shares one rate limit, adjust this.
+      - key: TRUST_PROXY
+        value: "3"
+      # sync: false means Render asks for the value and keeps it out of this file.
+      - key: MONGODB_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SONGS_BASE_URL
+        sync: false

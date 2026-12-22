@@ -1,0 +1,4 @@
+{ "name": "@brewbeatz/web", "version": "1.0.0", "type": "module", "private": true,
+  "scripts": { "dev": "vite", "build": "vite build", "test": "node --test" },
+  "dependencies": { "@brewbeatz/shared": "*", "@brewbeatz/engine": "*", "react": "^19.0.0", "react-dom": "^19.0.0" },
+  "devDependencies": { "vite": "^8.0.0", "@vitejs/plugin-react": "*" } }

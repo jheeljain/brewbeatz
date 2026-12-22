@@ -1,0 +1,97 @@
+[
+  {
+    "id": "porchlight-hours",
+    "title": "Porchlight Hours",
+    "artist": "BrewBeatz placeholder",
+    "licence": "CC0-1.0",
+    "sourceUrl": "",
+    "bpm": 72,
+    "durationSec": 54.88,
+    "moods": [
+      "romantic",
+      "calm"
+    ],
+    "stems": {
+      "vocals": "/songs/porchlight-hours/vocals.mp3",
+      "drums": "/songs/porchlight-hours/drums.mp3",
+      "bass": "/songs/porchlight-hours/bass.mp3",
+      "other": "/songs/porchlight-hours/other.mp3"
+    }
+  },
+  {
+    "id": "paper-kites-at-noon",
+    "title": "Paper Kites at Noon",
+    "artist": "BrewBeatz placeholder",
+    "licence": "CC0-1.0",
+    "sourceUrl": "",
+    "bpm": 116,
+    "durationSec": 51.2,
+    "moods": [
+      "happy",
+      "energetic"
+    ],
+    "stems": {
+      "vocals": "/songs/paper-kites-at-noon/vocals.mp3",
+      "drums": "/songs/paper-kites-at-noon/drums.mp3",
+      "bass": "/songs/paper-kites-at-noon/bass.mp3",
+      "other": "/songs/paper-kites-at-noon/other.mp3"
+    }
+  },
+  {
+    "id": "last-tram-home",
+    "title": "Last Tram Home",
+    "artist": "BrewBeatz placeholder",
+    "licence": "CC0-1.0",
+    "sourceUrl": "",
+    "bpm": 78,
+    "durationSec": 50.78,
+    "moods": [
+      "sad",
+      "calm"
+    ],
+    "stems": {
+      "vocals": "/songs/last-tram-home/vocals.mp3",
+      "drums": "/songs/last-tram-home/drums.mp3",
+      "bass": "/songs/last-tram-home/bass.mp3",
+      "other": "/songs/last-tram-home/other.mp3"
+    }
+  },
+  {
+    "id": "copper-circuits",
+    "title": "Copper Circuits",
+    "artist": "BrewBeatz placeholder",
+    "licence": "CC0-1.0",
+    "sourceUrl": "",
+    "bpm": 128,
+    "durationSec": 46.55,
+    "moods": [
+      "energetic",
+      "focused"
+    ],
+    "stems": {
+      "vocals": "/songs/copper-circuits/vocals.mp3",
+      "drums": "/songs/copper-circuits/drums.mp3",
+      "bass": "/songs/copper-circuits/bass.mp3",
+      "other": "/songs/copper-circuits/other.mp3"
+    }
+  },
+  {
+    "id": "quiet-margins",
+    "title": "Quiet Margins",
+    "artist": "BrewBeatz placeholder",
+    "licence": "CC0-1.0",
+    "sourceUrl": "",
+    "bpm": 90,
+    "durationSec": 54.88,
+    "moods": [
+      "focused",
+      "calm"
+    ],
+    "stems": {
+      "vocals": "/songs/quiet-margins/vocals.mp3",
+      "drums": "/songs/quiet-margins/drums.mp3",
+      "bass": "/songs/quiet-margins/bass.mp3",
+      "other": "/songs/quiet-margins/other.mp3"
+    }
+  }
+]

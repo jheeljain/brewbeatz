@@ -1,0 +1,1 @@
+{ "name": "@brewbeatz/shared", "version": "1.0.0", "type": "module", "private": true, "exports": "./index.js", "scripts": { "test": "node --test" } }
