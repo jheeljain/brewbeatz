@@ -21,6 +21,7 @@
 - **Ratings.** Value, plus a personal song taste (sd 0.08), plus noise (sd 0.15), rounded to 1 to 5 stars and scaled to 0 to 1.
 - **Orders.** 60 each. Moods are unevenly common, hours cluster around habits, and weather persists. Every policy meets the same listeners, orders and noise, and avoids the last 3 songs where it can.
 - **Tuning.** The brew settings are unchanged from version 1. Only `mixTrust` and `mix` were tuned, by a grid on 300 tuning listeners, keeping settings where a new listener gets at least 97% of the proposed changes, and after one 2-star rating of a changed order still at least 75% of them and the Barista's brew at least 75% of the time. The best setting (`mixTrust` 0.1, `mix` 0.1) tied with two others; larger `mix`, which learns faster, scored lower.
+- **A failed attempt to learn faster.** After the held-out run, one bounded attempt was made to help the Palate drop changes a listener dislikes, on the tuning seeds only: more exploring of the changes (spread 0.25 to 1) and measuring each change against the listener's average amount ("centring"). Neither helped: listeners who judge only the brew still got 97-100% of the changes in their last 20 orders, and scores did not rise. A single change moves a simulated rating by about 0.02-0.03, too little to detect against rating noise and whole-star rounding in 60 orders. The committed settings were kept, so the tables below are unchanged. A side effect remains: with the Mixer on, the change weights absorb some blame from a bad rating, so after one 2-star rating the Barista's brew stays at about 92% against about 77% without the Mixer, and the Palate is a little slower to move away from a brew the listener dislikes.
 - **Held-out seeds.** The tables use a fresh set of seeds never used for tuning (the version 1 held-out sets are not reused).
 - **Intervals.** 95%, across listeners.
 
@@ -38,4 +39,5 @@ Reward is 0 (1 star) to 1 (5 stars).
 - Tastes do not change over time, and whether an order gets rated does not depend on how good it was. Both are kinder than reality.
 - Learning from saved recipes is covered by unit tests only, not by this simulation.
 - How listeners take the Mixer's changes is invented, and so is the equal mix of the three Mixer tastes. The gains below depend on that mix.
+- The Palate does not learn, within 60 orders, to drop changes a listener dislikes (see the failed attempt above). Real gains for such listeners depend on the Mixer's own choices.
 - The songs are invented, and there are only 12. Real profiles are measured from placeholder songs so far.
