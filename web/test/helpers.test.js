@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 import { brewById, clampRecipe } from '@brewbeatz/shared';
+import { CHANGE_KINDS } from '../../packages/palate/src/mixer.js';
 import { forgetForTests, getUserId, newUuid } from '../src/lib/userId.js';
-import { clock, safeLink, weatherText } from '../src/lib/format.js';
+import { changesText, clock, safeLink, weatherText } from '../src/lib/format.js';
 import { layerHeights, sameRecipe, toggleMute, withPart } from '../src/lib/mix.js';
 import { explain, kindOf } from '../src/lib/api.js';
 
@@ -68,4 +69,13 @@ test('errors become plain words', () => {
   assert.equal(kindOf(429), 'busy');
   assert.equal(kindOf(502), 'down');
   assert.match(explain({ kind: 'offline' }, 'save this brew'), /^Couldn’t save this brew\./);
+});
+
+test('changesText says what was changed and why, for every kind of change', () => {
+  const say = (...kinds) => changesText(kinds.map((because) => ({ because })));
+  assert.equal(say('song-too-fast', 'song-too-intense', 'vocals-unwanted'),
+    'This song is a little fast and lively for your mood, so we slowed it down, softened the drums and took the vocals out.');
+  assert.equal(say('vocals-unwanted'), 'We took the vocals out to suit your mood.');
+  for (const nothing of [[], undefined, null, [{ because: 'new-kind' }], [null]]) assert.equal(changesText(nothing), null);
+  for (const kind of CHANGE_KINDS) assert.ok(say(kind), kind);
 });

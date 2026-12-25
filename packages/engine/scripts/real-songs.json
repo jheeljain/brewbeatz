@@ -1,0 +1,14 @@
+[
+  {"id": "beneath-the-waves", "title": "Beneath The Waves", "artist": "Sean T Wright", "licence": "CC-BY-3.0", "sourceUrl": "https://www.jamendo.com/track/604701", "moods": "calm,romantic"},
+  {"id": "romance", "title": "Romance", "artist": "Marco Margna", "licence": "CC-BY-SA-3.0", "sourceUrl": "https://www.jamendo.com/track/1121459", "moods": "calm"},
+  {"id": "meine-matrix", "title": "Meine Matrix", "artist": "Peter Pumberger", "licence": "CC-BY-SA-3.0", "sourceUrl": "https://www.jamendo.com/track/1092251", "moods": "happy,romantic"},
+  {"id": "coming-out-to-play", "title": "Coming Out To Play", "artist": "Thomas Allan", "licence": "CC-BY-SA-3.0", "sourceUrl": "https://www.jamendo.com/track/1179405", "moods": "happy"},
+  {"id": "l-absence", "title": "L'Absence", "artist": "Badger", "licence": "CC-BY-SA-3.0", "sourceUrl": "https://www.jamendo.com/track/902714", "moods": "sad"},
+  {"id": "magoodhoo-landing", "title": "Magoodhoo landing", "artist": "Blukaos", "licence": "CC-BY-SA-3.0", "sourceUrl": "https://www.jamendo.com/track/938071", "moods": "sad,calm"},
+  {"id": "you-got-to-feel-it-tonight", "title": "You Got To Feel It Tonight", "artist": "Lorenzo's Music", "licence": "CC-BY-SA-3.0", "sourceUrl": "https://www.jamendo.com/track/832632", "moods": "energetic,happy"},
+  {"id": "europeen", "title": "Europeen", "artist": "La Clic", "licence": "CC-BY-SA-3.0", "sourceUrl": "https://www.jamendo.com/track/947793", "moods": "energetic"},
+  {"id": "dead-space", "title": "Dead Space", "artist": "Mister M", "licence": "CC-BY-SA-2.0", "sourceUrl": "https://www.jamendo.com/track/1079451", "moods": "focused,calm"},
+  {"id": "jazz-longue-africa", "title": "Jazz longue Africa", "artist": "Adamaximus", "licence": "CC-BY-SA-2.5", "sourceUrl": "https://www.jamendo.com/track/1129316", "moods": "focused"},
+  {"id": "this-is-how-we-stand", "title": "This Is How We Stand", "artist": "Mirva", "licence": "CC-BY-SA-3.0", "sourceUrl": "https://www.jamendo.com/track/1156320", "moods": "romantic"},
+  {"id": "silent-night-affairs", "title": "Silent Night Affairs", "artist": "Michael Ellis", "licence": "CC-BY-SA-3.0", "sourceUrl": "https://www.jamendo.com/track/1078480", "moods": "romantic"}
+]

@@ -7,7 +7,7 @@ BrewBeatz remixes the same song to suit your mood and surroundings, and learns y
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org) 20.12 or newer. No accounts or keys are needed.
+You need [Node.js](https://nodejs.org) 20.19 or newer (or 22.12 or newer). No accounts or keys are needed.
 
 ```
 npm install
@@ -29,21 +29,30 @@ Run the tests with `npm test`.
 | Palate | `packages/palate` | Contextual bandit that learns from ratings and saved brews |
 | Shared contract | `packages/shared`, `CONTRACT.md` | Names, limits and data shapes every part uses |
 
-The Palate's test results, on simulated listeners, are in `packages/palate/RESULTS.md`.
+## How well it works
+
+- **Tests** (`npm test`) check that the code does what it should. They should always pass.
+- **Score** (`npm run score`) checks how often the Barista reads a mood right on 40 messages it was not written for. The
+  keyword Barista gets 22 of 40, the same as always answering "calm". With a Gemini key in `.env`, Gemini is scored too.
+  The messages and accepted moods were written by an AI assistant: replace them with messages from real people.
+- **Palate results** are in `packages/palate/RESULTS.md`. They come from simulated listeners, not real ones.
 
 ## Add real songs
 
-The five included songs are computer-made placeholders. To add a real one, use music whose licence allows remixing
-(not "ND" licences), and split it on your own computer:
+The five included songs are computer-made placeholders. `packages/engine/scripts/real-songs.json` lists 12 real ones whose
+licences allowed remixing when the MTG-Jamendo dataset recorded them. To add them:
 
-```
-pip install demucs numpy scipy
-python packages/engine/scripts/split-song.py song.mp3 --id my-song --title "My Song" --artist "Artist" \
-  --licence "CC-BY-4.0" --source-url "https://..." --bpm 100 --moods calm,sad
-```
+1. Install [ffmpeg](https://ffmpeg.org), then run `pip install demucs numpy`.
+2. Open each song's page, check that its licence matches the list, and download it.
+3. Save the files in one folder outside this project, each named with its id, such as `romance.mp3`.
+4. Run `python packages/engine/scripts/add-songs.py that-folder`. It skips songs that are already added.
 
-You also need [ffmpeg](https://ffmpeg.org). Run the script with `--help` for every option. Prefer songs under three
-minutes: all four parts are held in memory, which adds up to hundreds of megabytes for a long song on a phone.
+Splitting can take several minutes a song. Listen to each one, and correct its moods in `web/public/songs/songs.json` if
+they are wrong. To remove a song, delete its entry there and its folder.
+
+For any other song, use `split-song.py` (run it with `--help`). Its licence must allow remixing: no "ND" licences. Songs
+with an "SA" licence must be shared, remixes included, under that same licence. Prefer songs under three minutes, because
+long ones need a lot of memory on a phone.
 
 ## Put it online for free
 

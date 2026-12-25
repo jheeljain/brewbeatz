@@ -132,14 +132,8 @@ const best = (scores) => Object.entries(scores).reduce((a, b) => (b[1] > a[1] ? 
 const isNight = (h) => h >= 22 || h < 5;
 const isMorning = (h) => h >= 5 && h < 11;
 
-function fallbackMood(hour, weather) {
-  if (weather === 'storm' || weather === 'rain' || weather === 'fog') return 'calm';
-  if (isNight(hour)) return 'calm';
-  if (weather === 'snow') return 'romantic';
-  if (isMorning(hour)) return 'happy';
-  if (hour < 17) return 'focused';
-  return weather === 'clear' ? 'energetic' : 'happy';
-}
+/** Used when no word is recognised. The words might be about anything, so the choice is a gentle one. */
+const UNKNOWN_MOOD = 'calm';
 
 const MOOD_BREWS = {
   calm: { latte: 2, 'cold-brew': 2 },
@@ -222,14 +216,14 @@ export function readTargets({ text = null, mood, brewId, hour, weather }) {
   return targetsFrom({ mood, brewId, hour, weather, signals: readSignals(text) });
 }
 
-/** The Barista without AI: word scores, then the time of day and the weather. */
+/** The Barista without AI: word scores choose the mood; the hour and weather only help choose the brew. */
 export function understandByRules({ text = null, mood = null, hour, weather }) {
   const signals = readSignals(text);
   const { moods, brews, hasGoal } = signals;
   if (hasGoal) moods.focused = Math.max(moods.focused, moods.calm + 1);
 
   const [topMood, score] = best(moods);
-  const finalMood = mood ?? (score > 0 ? topMood : fallbackMood(hour, weather));
+  const finalMood = mood ?? (score > 0 ? topMood : UNKNOWN_MOOD);
 
   for (const [brew, points] of Object.entries(MOOD_BREWS[finalMood])) brews[brew] += points;
   if (hasGoal && finalMood === 'focused') brews.decaf += 4; // sleepy or rainy words must not pick the brew

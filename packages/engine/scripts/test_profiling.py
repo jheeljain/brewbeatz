@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from profiling import SR, measure, settle_tempo, tempo_agrees
+from profiling import SR, likely_bpm, measure, settle_tempo, tempo_agrees
 
 rng = np.random.default_rng(1)
 SECONDS = 12
@@ -80,6 +80,10 @@ class ProfileTest(unittest.TestCase):
         self.assertEqual(settle_tempo(90, 116), 90)
         self.assertIsNone(settle_tempo(None, 116))
         self.assertEqual(settle_tempo(64, None), 64)
+
+    def test_likely_bpm(self):
+        for measured, bpm in ((64.2, 128), (71.9, 72), (116.7, 117), (180, 90), (139.6, 140), (30, 120)):
+            self.assertEqual(likely_bpm(measured), bpm)
 
 
 if __name__ == "__main__":

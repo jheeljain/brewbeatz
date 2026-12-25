@@ -9,13 +9,14 @@
     "web"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "scripts": {
     "dev": "concurrently -k -n server,web \"npm run dev -w server\" \"npm run dev -w web\"",
     "build": "npm run build -w web",
     "start": "npm run start -w server",
-    "test": "npm test --workspaces --if-present"
+    "test": "npm test --workspaces --if-present",
+    "score": "npm run score -w server"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

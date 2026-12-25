@@ -18,7 +18,7 @@ class SongError(Exception):
 
 def moods():
     """The moods in packages/shared/index.js, so there is one list only."""
-    text = (REPO / "packages" / "shared" / "index.js").read_text()
+    text = (REPO / "packages" / "shared" / "index.js").read_text(encoding="utf-8")
     found = re.search(r"export const MOODS = \[(.*?)\]", text, re.S)
     if not found:
         raise SongError("Could not find MOODS in packages/shared/index.js")
@@ -27,7 +27,8 @@ def moods():
 
 def run(cmd, what):
     try:
-        return subprocess.run([str(c) for c in cmd], check=True, capture_output=True, text=True).stdout
+        return subprocess.run([str(c) for c in cmd], check=True, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace").stdout
     except FileNotFoundError:
         raise SongError(f"{cmd[0]} is not installed (needed for {what})") from None
     except subprocess.CalledProcessError as e:
@@ -55,7 +56,7 @@ def read_songs(songs_dir):
     if not path.exists():
         return []
     try:
-        songs = json.loads(path.read_text())
+        songs = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
         raise SongError(f"{path} is not valid JSON ({e}); fix it first") from None
     if not isinstance(songs, list):
@@ -67,7 +68,7 @@ def write_songs(songs_dir, songs):
     """Replace songs.json in one step, so a reader never sees half a file."""
     fd, tmp = tempfile.mkstemp(dir=songs_dir, prefix=".songs-", suffix=".json")
     try:
-        with os.fdopen(fd, "w") as f:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             json.dump(songs, f, indent=2, ensure_ascii=False)
             f.write("\n")
         os.chmod(tmp, 0o644)
@@ -85,7 +86,7 @@ def measured_profile(stem_files, bpm=None):
     except Exception as e:  # numpy missing, ffmpeg missing, unreadable audio
         print(f"Warning: no profile measured ({e}). Add it later with profile-songs.py.", flush=True)
         return None
-    if not tempo_agrees(profile["tempo"], bpm):
+    if bpm and not tempo_agrees(profile["tempo"], bpm):
         print(f"Warning: measured tempo {profile['tempo']} BPM does not match the given {bpm} BPM.", flush=True)
     return profile
 
@@ -110,6 +111,13 @@ def install_song(songs_dir, meta, stem_files):
         profile = measured_profile({stem: work / f"{stem}.mp3" for stem in STEMS}, meta.get("bpm"))
         if profile:
             song["profile"] = profile
+        if not song.get("bpm"):
+            if not profile or not profile["tempo"]:
+                raise SongError("Could not measure the tempo. Run it again with --bpm (tap along to the song to count it)")
+            from profiling import likely_bpm, settle_tempo
+            song["bpm"] = likely_bpm(profile["tempo"])
+            profile["tempo"] = settle_tempo(profile["tempo"], song["bpm"])
+            print(f"Measured {song['bpm']} BPM. If that is half or double the real beat, run it again with --bpm.")
         at = next((i for i, s in enumerate(songs) if s.get("id") == song_id), None)
         if at is None:
             songs.append(song)

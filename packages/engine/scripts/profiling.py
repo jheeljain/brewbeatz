@@ -152,3 +152,12 @@ def settle_tempo(measured, given):
         if abs(measured / (given * f) - 1) <= 0.08 and not abs(measured / given - 1) <= 0.08:
             return round(measured / f, 1)
     return measured
+
+
+def likely_bpm(measured):
+    """The BPM people would most likely count: half and double sound alike, so prefer 70 to 140."""
+    while measured < 70:
+        measured *= 2
+    while measured >= 140:
+        measured /= 2
+    return round(measured)

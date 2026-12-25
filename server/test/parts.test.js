@@ -78,7 +78,7 @@ test('songs: a good profile is kept, a bad one is dropped and the song still pla
 
 test('config: defaults work and bad values are explained', () => {
   const c = readConfig({});
-  assert.deepEqual([c.port, c.mongoUri, c.geminiModel, c.trustProxy], [3001, '', 'gemini-3.6-flash', 0]);
+  assert.deepEqual([c.port, c.mongoUri, c.geminiModel, c.trustProxy], [3001, '', 'gemini-3.5-flash-lite', 0]);
   assert.equal(readConfig({ SONGS_BASE_URL: 'https://a.b/c/' }).songsBaseUrl, 'https://a.b/c');
   for (const env of [{ PORT: 'x' }, { TRUST_PROXY: 'true' }, { SONGS_BASE_URL: 'cdn.example' }, { SONGS_BASE_URL: 'ftp://a' }]) {
     assert.throws(() => readConfig(env), /must be/);

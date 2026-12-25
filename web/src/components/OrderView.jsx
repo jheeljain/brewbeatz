@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { MOODS, brewById } from '@brewbeatz/shared';
 import { sameRecipe } from '../lib/mix.js';
-import { capital, weatherText } from '../lib/format.js';
+import { capital, changesText, weatherText } from '../lib/format.js';
 import Credit from './Credit.jsx';
 import { BeanIcon, PauseIcon, PlayIcon } from './icons.jsx';
 
@@ -71,6 +71,7 @@ function Result({ o, weather, player, state, onCustomise, headingRef }) {
   const isCurrent = state.sourceId === order.id;
   const playing = isCurrent && (state.status === 'playing' || (state.status === 'loading' && state.wantsPlay));
   const changed = isCurrent && (state.brewId !== order.brewId || !sameRecipe(state.recipe, order.recipe));
+  const fitted = changesText(order.changes);
   const seen = useRef(null);
 
   useEffect(() => {
@@ -85,7 +86,7 @@ function Result({ o, weather, player, state, onCustomise, headingRef }) {
     <article className="result" aria-busy={o.busy}>
       <h1 ref={headingRef} tabIndex={-1}>{order.song.title}</h1>
       <p className="lead">Served as {brew.name}{changed ? ', with your changes' : ''}.</p>
-      <p className="reason">{order.reason}</p>
+      <p className="reason">{order.reason}{fitted && !changed ? ` ${fitted}` : ''}</p>
       {!isCurrent && <p className="result-credit"><Credit song={order.song} /></p>}
       {o.error && <p className="notice">{o.error}</p>}
       <div className="actions">

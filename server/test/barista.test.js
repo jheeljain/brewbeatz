@@ -76,11 +76,10 @@ test('rules: brews by name, by sound and by situation', () => {
   for (const [text, brew] of Object.entries(cases)) assert.equal(read(text).brewId, brew, text);
 });
 
-test('rules: a chosen mood wins, and without words hour and weather decide', () => {
+test('rules: a chosen mood wins, and unknown words get a gentle default at any hour', () => {
   assert.equal(read('so happy', { mood: 'sad' }).mood, 'sad');
-  assert.equal(read('asdf qwer', { hour: 2 }).mood, 'calm');
-  assert.equal(read('asdf qwer', { hour: 8 }).mood, 'happy');
-  assert.equal(read('asdf', { hour: 8, weather: 'storm' }).mood, 'calm');
+  for (const hour of [2, 8, 14, 20]) for (const weather of WEATHERS) assert.equal(read('asdf qwer', { hour, weather }).mood, 'calm');
+  assert.equal(read('lost my dog last week').mood, 'calm');
   const seen = new Set();
   for (const mood of [null, ...MOODS]) for (const weather of WEATHERS) for (let hour = 0; hour < 24; hour += 1) {
     const r = understandByRules({ text: mood ? null : '???', mood, hour, weather });

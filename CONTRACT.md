@@ -56,7 +56,7 @@ POST   /api/orders   { text?: string<=200, mood?: Mood, hour, weather }  (text o
        -> 201 { order: { id, song, brewId, recipe, changes, mood, reason, explored, targets, barista:'gemini'|'rules' } }
        changes = what the Mixer changed for this song: { setting, from, to, because }[] (CHANGE_KINDS in the palate).
        targets = { energy, positivity, focus, space, vocals }, each 0..1 (`TARGETS`, `clampTargets` in shared):
-       what the listener wants to hear, read from the message. Always present. Not yet used to change the recipe.
+       what the listener wants to hear, read from the message. Always present. The Mixer uses them.
 POST   /api/orders/:id/rating { rating: 1..5 } -> { ok:true }   // reward=(rating-1)/4; the same order counts once
 GET    /api/recipes  -> { recipes: SavedRecipe[] } newest first
 POST   /api/recipes  { name<=60, songId, brewId, recipe, mood? , hour?, weather?, orderId? } -> 201 { recipe: SavedRecipe }

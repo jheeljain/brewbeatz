@@ -28,7 +28,7 @@ def parse_args(argv=None):
     p.add_argument("--artist", required=True)
     p.add_argument("--licence", required=True, help="for example CC-BY-4.0")
     p.add_argument("--source-url", required=True, help="page the song came from")
-    p.add_argument("--bpm", required=True, type=float)
+    p.add_argument("--bpm", type=float, help="measured from the drums if left out")
     p.add_argument("--moods", required=True, help=f"1 to 3 of: {', '.join(moods())}")
     p.add_argument("--stems-dir", type=Path, help="use vocals, drums, bass and other files from here; skip Demucs")
     p.add_argument("--songs-dir", type=Path, default=DEFAULT_SONGS_DIR, help="folder that holds songs.json")
@@ -50,7 +50,7 @@ def checked_meta(args):
         raise SongError(f"Unknown mood: {', '.join(unknown)}. Choose from {', '.join(moods())}")
     if not 1 <= len(chosen) <= 3:
         raise SongError("Give 1 to 3 moods")
-    if not 30 <= args.bpm <= 300:
+    if args.bpm is not None and not 30 <= args.bpm <= 300:
         raise SongError("--bpm must be between 30 and 300")
     text = {k: getattr(args, k).strip() for k in ("title", "artist", "licence")}
     for name, value in text.items():
@@ -61,7 +61,7 @@ def checked_meta(args):
     url = args.source_url.strip()
     if url and not re.match(r"https?://", url):
         raise SongError("--source-url must start with http:// or https://")
-    bpm = int(args.bpm) if args.bpm.is_integer() else args.bpm
+    bpm = int(args.bpm) if args.bpm and args.bpm.is_integer() else args.bpm
     return {"id": args.id, "title": text["title"], "artist": text["artist"], "licence": text["licence"],
             "sourceUrl": url, "bpm": bpm, "durationSec": 0, "moods": chosen, "stems": {}}
 
@@ -81,7 +81,7 @@ def demucs(audio, out):
         raise SongError("Demucs is not installed. Run: pip install demucs\n"
                         "Or split the song elsewhere and pass the four files with --stems-dir.")
     print("Splitting with Demucs; this can take several minutes without a GPU...", flush=True)
-    cmd = [sys.executable, "-m", "demucs", "-n", "htdemucs", "-o", str(out), "--", str(audio.resolve())]
+    cmd = [sys.executable, "-m", "demucs", "-n", "htdemucs", "--mp3", "--mp3-bitrate", "320", "-o", str(out), "--", str(audio.resolve())]
     if subprocess.run(cmd).returncode != 0:
         raise SongError("Demucs failed; see its message above")
     folders = [p.parent for p in Path(out).glob("htdemucs/*/vocals.*")]
