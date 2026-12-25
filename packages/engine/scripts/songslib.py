@@ -1,4 +1,4 @@
-"""Shared by make-placeholders.py and split-song.py: encoding stems and editing songs.json safely."""
+"""Shared by split-song.py, add-songs.py and profile-songs.py: encoding stems and editing songs.json safely."""
 import json
 import os
 import re

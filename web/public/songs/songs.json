@@ -1,137 +1,214 @@
 [
   {
-    "id": "porchlight-hours",
-    "title": "Porchlight Hours",
-    "artist": "BrewBeatz placeholder",
-    "licence": "CC0-1.0",
-    "sourceUrl": "",
-    "bpm": 72,
-    "durationSec": 54.88,
+    "id": "romance",
+    "title": "Romance",
+    "artist": "Marco Margna",
+    "licence": "CC-BY-SA-3.0",
+    "sourceUrl": "https://www.jamendo.com/track/1121459",
+    "bpm": 128,
+    "durationSec": 161.52,
     "moods": [
-      "romantic",
       "calm"
     ],
     "stems": {
-      "vocals": "/songs/porchlight-hours/vocals.mp3",
-      "drums": "/songs/porchlight-hours/drums.mp3",
-      "bass": "/songs/porchlight-hours/bass.mp3",
-      "other": "/songs/porchlight-hours/other.mp3"
+      "vocals": "/songs/romance/vocals.mp3",
+      "drums": "/songs/romance/drums.mp3",
+      "bass": "/songs/romance/bass.mp3",
+      "other": "/songs/romance/other.mp3"
     },
     "profile": {
       "version": 1,
-      "tempo": 71.9,
-      "loudness": -15.9,
-      "brightness": 2080,
-      "vocals": 0.94,
-      "drums": 1.93
+      "tempo": 128.4,
+      "loudness": -16.1,
+      "brightness": 1700,
+      "vocals": 0.0,
+      "drums": 0.67
     }
   },
   {
-    "id": "paper-kites-at-noon",
-    "title": "Paper Kites at Noon",
-    "artist": "BrewBeatz placeholder",
-    "licence": "CC0-1.0",
-    "sourceUrl": "",
+    "id": "meine-matrix",
+    "title": "Meine Matrix",
+    "artist": "Peter Pumberger",
+    "licence": "CC-BY-SA-3.0",
+    "sourceUrl": "https://www.jamendo.com/track/1092251",
     "bpm": 116,
-    "durationSec": 51.2,
+    "durationSec": 170.81,
     "moods": [
       "happy",
-      "energetic"
+      "romantic"
     ],
     "stems": {
-      "vocals": "/songs/paper-kites-at-noon/vocals.mp3",
-      "drums": "/songs/paper-kites-at-noon/drums.mp3",
-      "bass": "/songs/paper-kites-at-noon/bass.mp3",
-      "other": "/songs/paper-kites-at-noon/other.mp3"
+      "vocals": "/songs/meine-matrix/vocals.mp3",
+      "drums": "/songs/meine-matrix/drums.mp3",
+      "bass": "/songs/meine-matrix/bass.mp3",
+      "other": "/songs/meine-matrix/other.mp3"
     },
     "profile": {
       "version": 1,
-      "tempo": 116.7,
-      "loudness": -15.7,
-      "brightness": 1900,
-      "vocals": 0.94,
-      "drums": 3.6
+      "tempo": 116.5,
+      "loudness": -8.8,
+      "brightness": 2940,
+      "vocals": 0.69,
+      "drums": 3.68
     }
   },
   {
-    "id": "last-tram-home",
-    "title": "Last Tram Home",
-    "artist": "BrewBeatz placeholder",
-    "licence": "CC0-1.0",
-    "sourceUrl": "",
-    "bpm": 78,
-    "durationSec": 50.78,
+    "id": "magoodhoo-landing",
+    "title": "Magoodhoo landing",
+    "artist": "Blukaos",
+    "licence": "CC-BY-SA-3.0",
+    "sourceUrl": "https://www.jamendo.com/track/938071",
+    "bpm": 103,
+    "durationSec": 167.78,
     "moods": [
       "sad",
       "calm"
     ],
     "stems": {
-      "vocals": "/songs/last-tram-home/vocals.mp3",
-      "drums": "/songs/last-tram-home/drums.mp3",
-      "bass": "/songs/last-tram-home/bass.mp3",
-      "other": "/songs/last-tram-home/other.mp3"
+      "vocals": "/songs/magoodhoo-landing/vocals.mp3",
+      "drums": "/songs/magoodhoo-landing/drums.mp3",
+      "bass": "/songs/magoodhoo-landing/bass.mp3",
+      "other": "/songs/magoodhoo-landing/other.mp3"
     },
     "profile": {
       "version": 1,
-      "tempo": 78.2,
-      "loudness": -16.4,
-      "brightness": 1620,
-      "vocals": 0.95,
-      "drums": 1.6
+      "tempo": 103.1,
+      "loudness": -14.2,
+      "brightness": 1790,
+      "vocals": 0.56,
+      "drums": 3.4
     }
   },
   {
-    "id": "copper-circuits",
-    "title": "Copper Circuits",
-    "artist": "BrewBeatz placeholder",
-    "licence": "CC0-1.0",
-    "sourceUrl": "",
-    "bpm": 128,
-    "durationSec": 46.55,
+    "id": "you-got-to-feel-it-tonight",
+    "title": "You Got To Feel It Tonight",
+    "artist": "Lorenzo's Music",
+    "licence": "CC-BY-SA-3.0",
+    "sourceUrl": "https://www.jamendo.com/track/832632",
+    "bpm": 118,
+    "durationSec": 167.68,
     "moods": [
       "energetic",
-      "focused"
+      "happy"
     ],
     "stems": {
-      "vocals": "/songs/copper-circuits/vocals.mp3",
-      "drums": "/songs/copper-circuits/drums.mp3",
-      "bass": "/songs/copper-circuits/bass.mp3",
-      "other": "/songs/copper-circuits/other.mp3"
+      "vocals": "/songs/you-got-to-feel-it-tonight/vocals.mp3",
+      "drums": "/songs/you-got-to-feel-it-tonight/drums.mp3",
+      "bass": "/songs/you-got-to-feel-it-tonight/bass.mp3",
+      "other": "/songs/you-got-to-feel-it-tonight/other.mp3"
     },
     "profile": {
       "version": 1,
-      "tempo": 128.4,
-      "loudness": -13.3,
-      "brightness": 1600,
-      "vocals": 0.9,
-      "drums": 3.55
+      "tempo": 118.1,
+      "loudness": -8.8,
+      "brightness": 2990,
+      "vocals": 0.53,
+      "drums": 4.53
     }
   },
   {
-    "id": "quiet-margins",
-    "title": "Quiet Margins",
-    "artist": "BrewBeatz placeholder",
-    "licence": "CC0-1.0",
-    "sourceUrl": "",
-    "bpm": 90,
-    "durationSec": 54.88,
+    "id": "europeen",
+    "title": "Europeen",
+    "artist": "La Clic",
+    "licence": "CC-BY-SA-3.0",
+    "sourceUrl": "https://www.jamendo.com/track/947793",
+    "bpm": 94,
+    "durationSec": 135.81,
+    "moods": [
+      "energetic"
+    ],
+    "stems": {
+      "vocals": "/songs/europeen/vocals.mp3",
+      "drums": "/songs/europeen/drums.mp3",
+      "bass": "/songs/europeen/bass.mp3",
+      "other": "/songs/europeen/other.mp3"
+    },
+    "profile": {
+      "version": 1,
+      "tempo": 93.6,
+      "loudness": -10.2,
+      "brightness": 2180,
+      "vocals": 0.69,
+      "drums": 3.37
+    }
+  },
+  {
+    "id": "dead-space",
+    "title": "Dead Space",
+    "artist": "Mister M",
+    "licence": "CC-BY-SA-2.0",
+    "sourceUrl": "https://www.jamendo.com/track/1079451",
+    "bpm": 108,
+    "durationSec": 142.92,
     "moods": [
       "focused",
       "calm"
     ],
     "stems": {
-      "vocals": "/songs/quiet-margins/vocals.mp3",
-      "drums": "/songs/quiet-margins/drums.mp3",
-      "bass": "/songs/quiet-margins/bass.mp3",
-      "other": "/songs/quiet-margins/other.mp3"
+      "vocals": "/songs/dead-space/vocals.mp3",
+      "drums": "/songs/dead-space/drums.mp3",
+      "bass": "/songs/dead-space/bass.mp3",
+      "other": "/songs/dead-space/other.mp3"
     },
     "profile": {
       "version": 1,
-      "tempo": 89.6,
-      "loudness": -14.8,
-      "brightness": 1660,
-      "vocals": 0.93,
-      "drums": 3.17
+      "tempo": 107.7,
+      "loudness": -14.9,
+      "brightness": 670,
+      "vocals": 0.05,
+      "drums": 2.52
+    }
+  },
+  {
+    "id": "jazz-longue-africa",
+    "title": "Jazz longue Africa",
+    "artist": "Adamaximus",
+    "licence": "CC-BY-SA-2.5",
+    "sourceUrl": "https://www.jamendo.com/track/1129316",
+    "bpm": 80,
+    "durationSec": 168.57,
+    "moods": [
+      "focused"
+    ],
+    "stems": {
+      "vocals": "/songs/jazz-longue-africa/vocals.mp3",
+      "drums": "/songs/jazz-longue-africa/drums.mp3",
+      "bass": "/songs/jazz-longue-africa/bass.mp3",
+      "other": "/songs/jazz-longue-africa/other.mp3"
+    },
+    "profile": {
+      "version": 1,
+      "tempo": 80.5,
+      "loudness": -22.1,
+      "brightness": 2110,
+      "vocals": 0.0,
+      "drums": 6.95
+    }
+  },
+  {
+    "id": "silent-night-affairs",
+    "title": "Silent Night Affairs",
+    "artist": "Michael Ellis",
+    "licence": "CC-BY-SA-3.0",
+    "sourceUrl": "https://www.jamendo.com/track/1078480",
+    "bpm": 95,
+    "durationSec": 141.06,
+    "moods": [
+      "romantic"
+    ],
+    "stems": {
+      "vocals": "/songs/silent-night-affairs/vocals.mp3",
+      "drums": "/songs/silent-night-affairs/drums.mp3",
+      "bass": "/songs/silent-night-affairs/bass.mp3",
+      "other": "/songs/silent-night-affairs/other.mp3"
+    },
+    "profile": {
+      "version": 1,
+      "tempo": 95.3,
+      "loudness": -10.4,
+      "brightness": 2340,
+      "vocals": 0.57,
+      "drums": 3.32
     }
   }
 ]

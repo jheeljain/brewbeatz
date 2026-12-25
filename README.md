@@ -37,18 +37,22 @@ Run the tests with `npm test`.
   The messages and accepted moods were written by an AI assistant: replace them with messages from real people.
 - **Palate results** are in `packages/palate/RESULTS.md`. They come from simulated listeners, not real ones.
 
-## Add real songs
+## Songs
 
-The five included songs are computer-made placeholders. `packages/engine/scripts/real-songs.json` lists 12 real ones whose
-licences allowed remixing when the MTG-Jamendo dataset recorded them. To add them:
+The app comes with the 8 songs in `packages/engine/scripts/real-songs.json`: real songs from Jamendo, all CC BY-SA, so
+they may be remixed and shared with credit, and remixes keep that licence. To add them again, for example after
+changing the list:
 
 1. Install [ffmpeg](https://ffmpeg.org), then run `pip install demucs numpy`.
-2. Open each song's page, check that its licence matches the list, and download it.
-3. Save the files in one folder outside this project, each named with its id, such as `romance.mp3`.
-4. Run `python packages/engine/scripts/add-songs.py that-folder`. It skips songs that are already added.
+2. Get a free Client ID at [devportal.jamendo.com](https://devportal.jamendo.com) and put it in `.env` as
+   `JAMENDO_CLIENT_ID`.
+3. Run `python packages/engine/scripts/fetch-songs.py C:\songs-to-add` (any folder outside this project). It reads each
+   song's licence from Jamendo and downloads only those that still match the list and allow changes.
+4. Run `python packages/engine/scripts/add-songs.py C:\songs-to-add`. It skips songs that are already added.
 
-Splitting can take several minutes a song. Listen to each one, and correct its moods in `web/public/songs/songs.json` if
-they are wrong. To remove a song, delete its entry there and its folder.
+Without a Client ID, open each song's page instead, check its licence, and save the file in that folder named with its
+id, such as `romance.mp3`. Splitting takes about 15 to 20 minutes a song without a GPU. Listen to each one, and correct
+its moods in `web/public/songs/songs.json` if they are wrong. To remove a song, delete its entry there and its folder.
 
 For any other song, use `split-song.py` (run it with `--help`). Its licence must allow remixing: no "ND" licences. Songs
 with an "SA" licence must be shared, remixes included, under that same licence. Prefer songs under three minutes, because

@@ -149,4 +149,4 @@ The Mixer's proposed changes for a loud, fast, sung song: a new listener gets 10
 - Learning from saved recipes is covered by unit tests only, not by this simulation.
 - How listeners take the Mixer's changes is invented, and so is the equal mix of the three Mixer tastes. The gains below depend on that mix.
 - The Palate does not learn, within 60 orders, to drop changes a listener dislikes (see the failed attempt above). Real gains for such listeners depend on the Mixer's own choices.
-- The songs are invented, and there are only 12. Real profiles are measured from placeholder songs so far.
+- The songs are invented, and there are only 12. The app's 8 real Jamendo songs are not used here.
