@@ -72,5 +72,5 @@ Every setting is explained in `.env.example`. Never put keys in the code or in a
 ## Known limits
 
 - No logins: a listener's taste belongs to one browser.
-- Not yet tested against live MongoDB, Gemini, Open-Meteo or Render, or in Safari and Firefox.
+- Runs live on Render with MongoDB Atlas, Gemini and Open-Meteo. Not yet tested in Safari, Firefox or on real phones.
 - The Palate has only been measured on simulated listeners.
